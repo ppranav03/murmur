@@ -12,7 +12,7 @@ def chunk_text(text):
     chunks = []
     # Looping by the overlapping steps.
     for start in range(0, len(words), step):
-        # 0-249, 209-458... 
+        # 0-249, 210-459... 
         chunks.append(" ".join(words[start:start + CHUNK_WORDS]))
         if start + CHUNK_WORDS >= len(words):
             break
