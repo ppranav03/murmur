@@ -1,5 +1,6 @@
 import asyncio
 import re
+from datetime import datetime, timezone
 
 import feedparser
 from trafilatura import extract, fetch_url
@@ -22,21 +23,37 @@ def _fetch_text(link):
     return extract(downloaded) if downloaded else None
 
 
-async def get_posts(topic):
-    feed = await asyncio.to_thread(feedparser.parse, FEED_URL)
-    entries = [e for e in feed.entries if _mentions(topic, e.title + " " + e.get("summary", ""))]
-    entries = entries[:MAX_POSTS]
+def _published(entry):
+    parsed = entry.get("published_parsed")
+    return datetime(*parsed[:6], tzinfo=timezone.utc) if parsed else None
 
-    # Fetch all matching articles at once; one failed fetch doesn't stop the others
+
+async def _read_feed():
+    feed = await asyncio.to_thread(feedparser.parse, FEED_URL)
+    return feed.entries
+
+
+async def _posts_from(entries, max_chars):
+    # Fetch all articles at once; one failed fetch doesn't stop the others
     texts = await asyncio.gather(
         *(with_retries(asyncio.to_thread, _fetch_text, e.link) for e in entries),
         return_exceptions=True,
     )
     return [
-        {"title": e.title, "url": e.link, "text": t[:MAX_CHARS]}
+        {"title": e.title, "url": e.link, "text": t[:max_chars], "published_at": _published(e)}
         for e, t in zip(entries, texts)
         if isinstance(t, str) and t
     ]
+
+
+async def get_posts(topic):
+    entries = [e for e in await _read_feed() if _mentions(topic, e.title + " " + e.get("summary", ""))]
+    return await _posts_from(entries[:MAX_POSTS], MAX_CHARS)
+
+
+async def fetch_recent():
+    # Everything in the feed, whatever the topic, with the full article text for storage
+    return await _posts_from(await _read_feed(), None)
 
 
 async def run(topic):

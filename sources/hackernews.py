@@ -2,6 +2,7 @@ import asyncio
 import html
 import re
 import time
+from datetime import datetime, timezone
 
 import requests
 
@@ -11,6 +12,8 @@ NAME = "hackernews"
 SEARCH_URL = "https://hn.algolia.com/api/v1/search"
 ITEM_URL = "https://hn.algolia.com/api/v1/items/{id}"
 MAX_POSTS = 5
+MAX_POSTS_RECENT = 30
+MIN_POINTS_RECENT = 20
 MAX_COMMENTS = 5
 MAX_COMMENT_CHARS = 500
 
@@ -32,12 +35,17 @@ def _top_comments(story_id):
     return [c[:MAX_COMMENT_CHARS] for c in comments[:MAX_COMMENTS]]
 
 
-async def get_posts(topic):
+async def _posts_from(query, min_points, limit):
     # Stories from the last 24 hours, most upvoted first
     since = int(time.time()) - 24 * 60 * 60
-    params = {"query": topic, "tags": "story", "numericFilters": f"created_at_i>{since}", "hitsPerPage": 30}
+    params = {
+        "query": query,
+        "tags": "story",
+        "numericFilters": f"created_at_i>{since},points>={min_points}",
+        "hitsPerPage": 30,
+    }
     data = await with_retries(asyncio.to_thread, _get_json, SEARCH_URL, params)
-    stories = sorted(data["hits"], key=lambda s: s.get("points") or 0, reverse=True)[:MAX_POSTS]
+    stories = sorted(data["hits"], key=lambda s: s.get("points") or 0, reverse=True)[:limit]
 
     # Comments carry the sentiment, so fetch them for every story at once
     comment_lists = await asyncio.gather(
@@ -55,8 +63,18 @@ async def get_posts(topic):
             "title": story["title"],
             "url": f"https://news.ycombinator.com/item?id={story['objectID']}",
             "text": "\n".join(lines),
+            "published_at": datetime.fromtimestamp(story["created_at_i"], tz=timezone.utc),
         })
     return posts
+
+
+async def get_posts(topic):
+    return await _posts_from(topic, 0, MAX_POSTS)
+
+
+async def fetch_recent():
+    # Today's popular stories, whatever the topic. The points floor skips low-signal posts.
+    return await _posts_from("", MIN_POINTS_RECENT, MAX_POSTS_RECENT)
 
 
 async def run(topic):
