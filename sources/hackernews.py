@@ -35,13 +35,14 @@ def _top_comments(story_id):
     return [c[:MAX_COMMENT_CHARS] for c in comments[:MAX_COMMENTS]]
 
 
-async def _posts_from(query, min_points, limit):
-    # Stories from the last 24 hours, most upvoted first
-    since = int(time.time()) - 24 * 60 * 60
+async def _posts_from(query, min_points, limit, since=None, until=None):
+    # Stories between two unix times (default: the last 24 hours), most upvoted first
+    until = until or int(time.time())
+    since = since or until - 24 * 60 * 60
     params = {
         "query": query,
         "tags": "story",
-        "numericFilters": f"created_at_i>{since},points>={min_points}",
+        "numericFilters": f"created_at_i>{since},created_at_i<={until},points>={min_points}",
         "hitsPerPage": 30,
     }
     data = await with_retries(asyncio.to_thread, _get_json, SEARCH_URL, params)
@@ -70,6 +71,18 @@ async def _posts_from(query, min_points, limit):
 
 async def get_posts(topic):
     return await _posts_from(topic, 0, MAX_POSTS)
+
+
+async def fetch_range(start, end):
+    # One 24-hour window at a time, each keeping its top stories, so a 5-day backfill
+    # collects what five daily runs would have. Windows run one after another to go easy on the API.
+    posts = []
+    window_end = int(end.timestamp())
+    while window_end > start.timestamp():
+        window_start = max(window_end - 24 * 60 * 60, int(start.timestamp()))
+        posts += await _posts_from("", MIN_POINTS_RECENT, MAX_POSTS_RECENT, window_start, window_end)
+        window_end = window_start
+    return posts
 
 
 async def fetch_recent():

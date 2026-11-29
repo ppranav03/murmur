@@ -50,10 +50,11 @@ def to_chunks(posts):
     ]
 
 
-async def main():
+async def ingest(posts, failed):
+    # Everything after fetching: dedupe, chunk, embed, store. Shared with dataload/backfill.py.
     start = time.perf_counter()
     with tracer.start_as_current_span("ingest") as span:
-        posts, failed = await fetch_all()
+        posts = list({p["url"]: p for p in posts}.values())  # the same article can arrive twice in one batch
 
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
             register_vector(conn)
@@ -89,6 +90,11 @@ async def main():
     print(f"Stored {len(chunks)} chunks (embedding {embed_s:.1f} s, total {total_s:.1f} s)")
     for line in failed:
         print(f"Source failed: {line}")
+
+
+async def main():
+    posts, failed = await fetch_all()
+    await ingest(posts, failed)
 
 
 if __name__ == "__main__":
