@@ -37,33 +37,56 @@ def _top_comments(story_id):
 
 async def _posts_from(query, min_points, limit, since=None, until=None):
     # Stories between two unix times (default: the last 24 hours), most upvoted first
+    # In plain terms: ask Hacker News's search service (Algolia, a free web service) for the
+    # best stories in a time window, grab a few top comments for each, and return them as
+    # simple {title, url, text, published_at} dictionaries.
+
+    # Step 1: pick the time window. HN stores times as "seconds since 1970" (unix time).
+    # `until` is the end of the window (default: now); `since` is the start (default: 24h earlier).
     until = until or int(time.time())
     since = since or until - 24 * 60 * 60
+
+    # Step 2: the search request, written as a set of filters.
     params = {
-        "query": query,
-        "tags": "story",
+        "query": query,                  # words to search for; "" means everything
+        "tags": "story",                 # stories only, not comments or job ads
+        # created after `since`, created at or before `until`, and at least `min_points` upvotes
         "numericFilters": f"created_at_i>{since},created_at_i<={until},points>={min_points}",
-        "hitsPerPage": 30,
+        "hitsPerPage": 30,               # return at most 30 results
     }
+
+    # Step 3: send the request. to_thread runs the web call in the background so the program
+    # isn't frozen while waiting; with_retries tries again if the call fails.
     data = await with_retries(asyncio.to_thread, _get_json, SEARCH_URL, params)
+
+    # Step 4: sort by points, highest first (a missing points value counts as 0),
+    # and keep only the top `limit` stories.
     stories = sorted(data["hits"], key=lambda s: s.get("points") or 0, reverse=True)[:limit]
 
     # Comments carry the sentiment, so fetch them for every story at once
+    # Step 5: the story list has no comments, so each story needs its own second web call
+    # (_top_comments). They all run at the same time. If one fails, the error is kept in the
+    # results instead of crashing the others.
     comment_lists = await asyncio.gather(
         *(with_retries(asyncio.to_thread, _top_comments, s["objectID"]) for s in stories),
         return_exceptions=True,
     )
 
+    # Step 6: build one post per story. comment_lists lines up with stories, so zip pairs them.
     posts = []
     for story, comments in zip(stories, comment_lists):
         if isinstance(comments, Exception):
-            comments = []
+            comments = []  # the comment fetch failed: keep the story, just without comments
+        # `text` is one block: a stats line like "142 points, 87 comments", then one
+        # "- comment" line per comment.
         lines = [f"{story.get('points') or 0} points, {story.get('num_comments') or 0} comments"]
         lines += [f"- {c}" for c in comments]
         posts.append({
             "title": story["title"],
+            # the Hacker News discussion page (not the article the story links to)
             "url": f"https://news.ycombinator.com/item?id={story['objectID']}",
             "text": "\n".join(lines),
+            # turn the "seconds since 1970" number into a real date
             "published_at": datetime.fromtimestamp(story["created_at_i"], tz=timezone.utc),
         })
     return posts
