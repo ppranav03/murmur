@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from pgvector.psycopg import register_vector
 
 from embedding import embed_query
+from rerank import rerank as reranker  # the retrieve() argument is also called rerank
 from tracing import tracer
 
 load_dotenv()
@@ -26,12 +27,15 @@ DENSE_SQL = """
 HYBRID_SQL = "select * from hybrid_search(%(text)s, %(q)s, %(k)s)"
 
 
-def retrieve(question, k=5, mode="dense"):
+def retrieve(question, k=5, mode="dense", rerank=False, candidates=30):
     # mode "dense":  the chunks whose meaning is closest to the question
     # mode "hybrid": dense plus a word search, merged (better when exact terms matter)
+    # rerank=True:   fetch `candidates` chunks, let a cross-encoder reorder them, keep the best k
     with tracer.start_as_current_span("retrieve") as span:
         span.set_attribute("k", k)
         span.set_attribute("mode", mode)
+        span.set_attribute("rerank", rerank)
+        fetch = max(candidates, k) if rerank else k
         with tracer.start_as_current_span("embed_query"):
             q = np.array(embed_query(question))
         with tracer.start_as_current_span("search"):
@@ -39,13 +43,16 @@ def retrieve(question, k=5, mode="dense"):
                 register_vector(conn)
                 cur = conn.cursor(row_factory=psycopg.rows.dict_row)
                 if mode == "hybrid":
-                    return cur.execute(HYBRID_SQL, {"text": question, "q": q, "k": k}).fetchall()
-                return cur.execute(DENSE_SQL, {"q": q, "k": k}).fetchall()
+                    hits = cur.execute(HYBRID_SQL, {"text": question, "q": q, "k": fetch}).fetchall()
+                else:
+                    hits = cur.execute(DENSE_SQL, {"q": q, "k": fetch}).fetchall()
+        return reranker(question, hits, top_n=k) if rerank else hits
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    flags = {"--hybrid", "--rerank"}
     mode = "hybrid" if "--hybrid" in sys.argv else "dense"
-    question = " ".join(a for a in sys.argv[1:] if a != "--hybrid") or input("Question: ")
-    for hit in retrieve(question, mode=mode):
+    question = " ".join(a for a in sys.argv[1:] if a not in flags) or input("Question: ")
+    for hit in retrieve(question, mode=mode, rerank="--rerank" in sys.argv):
         print(f"{hit['score']:.3f} [{hit['source']}] {hit['title']}")

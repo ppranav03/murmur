@@ -10,10 +10,13 @@ See `experiments/eval_metrics_explained.md` for what each metric means.
 |---|---|---|---|---|---|---|---|
 | 2. Dense search only | `dense` | 0.94 | 0.79 | 0.87 | 0.92 | 94% | 0.70 s / 0.86 s |
 | 3. Hybrid search (untuned, RRF) | `hybrid-retrieval` | 0.91 | 0.77 | 0.90 | 0.92 | not run | 0.56 s / 0.63 s |
-| 4. Reranking | | | | | | | |
+| 4. Reranking, `bge-reranker-base` on 30 hybrid candidates | `p4-hybrid-rerank` | 0.86 | 0.74 | 0.84 | 0.82 | not run | 13.01 s / 14.42 s |
 | 5. Query rewriting | | | | | | | |
 
 (hit@5, recall and MRR are over the 35 scored questions; the 5 off-topic questions are scored on refusals only.)
+
+The corpus grew between phases (Phases 2 and 3: 239 posts / 388 chunks; Phase 4: 289 posts / 489 chunks), so rows from different corpora
+are not directly comparable. Each phase's section has a like-for-like table for its own corpus.
 
 ## Phase 2 baseline: dense search only
 
@@ -127,7 +130,43 @@ set risks fitting it too closely, so a larger eval set would help first.
 
 ## Phase 4: reranking
 
-_To fill in._
+Run on 2026-12-01 against a larger corpus than Phases 2 and 3: **289 posts, 489 chunks** (Hacker News 211 / 254, TechCrunch 78 / 235; Nov 25 - Dec 1).
+Because the corpus changed, dense and hybrid were re-run on it so all four rows below are like for like. Retrieval only (no answers).
+Files: `evals/results/p4-*.json`. Method: fetch 30 candidates (dense, or hybrid), score each chunk together with the question using the
+`BAAI/bge-reranker-base` cross-encoder (title + chunk text, CPU), keep the top 10 for scoring (top 5 for answers).
+
+| Variant | hit@5 | recall@5 | recall@10 | MRR | Retrieval p50 | p95 |
+|---|---|---|---|---|---|---|
+| dense (`p4-dense`) | 0.91 | 0.76 | 0.84 | 0.92 | 0.55 s | 0.59 s |
+| hybrid (`p4-hybrid`) | 0.91 | 0.76 | 0.87 | 0.91 | 0.57 s | 0.62 s |
+| dense + rerank (`p4-dense-rerank`) | 0.86 | 0.75 | 0.83 | 0.82 | 11.30 s | 12.90 s |
+| hybrid + rerank (`p4-hybrid-rerank`) | 0.86 | 0.74 | 0.84 | 0.82 | 13.01 s | 14.42 s |
+
+By question type (hit@5 / recall@5 / MRR):
+
+| Variant | specific (18) | topical (14) | time-bound (3) |
+|---|---|---|---|
+| dense | 1.00 / 0.97 / 1.00 | 0.93 / 0.61 / 0.93 | 0.33 / 0.17 / 0.37 |
+| hybrid | 1.00 / 1.00 / 1.00 | 0.93 / 0.58 / 0.89 | 0.33 / 0.17 / 0.41 |
+| dense + rerank | 1.00 / 0.97 / 0.97 | 0.86 / 0.63 / 0.80 | 0.00 / 0.00 / 0.06 |
+| hybrid + rerank | 1.00 / 0.97 / 0.97 | 0.86 / 0.59 / 0.79 | 0.00 / 0.00 / 0.09 |
+
+**Result: reranking did not help on this eval, and it made retrieval about 20 times slower.**
+- Quality: hit@5 fell from 0.91 to 0.86 and MRR from 0.92 to 0.82, so the first correct chunk now sits lower. Recall barely moved.
+- Latency: retrieval went from about 0.55 s to 11 - 13 s per question, because the cross-encoder scores 30 chunk pairs on CPU.
+- Mixed per question (hybrid + rerank vs dense): better on `s05` (recall@5 0.50 -> 1.00), `t03` (0.20 -> 0.60) and `t06` (0.67 -> 1.00);
+  worse on `s09` (1.00 -> 0.50), `t02` (0.67 -> 0.33), `t04` (0.50 -> 0.00, first hit at rank 6), `t12` and `d03`.
+- Time-bound questions drop to 0.00 hit@5, but there are only 3 of them (and the reranker does not see dates).
+
+Caveats:
+- The expected posts were chosen from titles. A reranker may be surfacing chunks that really answer a question but are not on its list
+  (for example `t03` improved), which would make it look worse than it is. A larger, better-labelled eval set would settle this.
+- 35 questions cannot separate small differences; the 0.05 drop in hit@5 is about two questions.
+- Reranking was not tuned: one model, 30 candidates, chunk text cut only by the model's own limit.
+
+Untried options (each a small change): a smaller, faster reranker (for example a MiniLM cross-encoder, about 10x fewer parameters),
+fewer candidates (15), shorter input per chunk (cap the token length), and removing duplicate chunks from the same article before reranking.
+For the current corpus size and these questions, dense or hybrid search alone is the better trade-off.
 
 ## Phase 5: query rewriting
 

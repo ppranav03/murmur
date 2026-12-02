@@ -84,16 +84,16 @@ def mean(values):
     return sum(values) / len(values) if values else 0.0
 
 
-def run_question(item, with_answers, mode):
+def run_question(item, with_answers, mode, rerank):
     row = {"id": item["id"], "type": item["type"], "question": item["question"]}
     t = time.perf_counter()
-    hits = retrieve(item["question"], k=10, mode=mode)
+    hits = retrieve(item["question"], k=10, mode=mode, rerank=rerank)
     row["retrieve_s"] = time.perf_counter() - t
     if item["expected"]:
         row.update(retrieval_scores(hits, item["expected"]))
     if with_answers:
         t = time.perf_counter()
-        result = with_retries(lambda: answer(item["question"], k=K, mode=mode))
+        result = with_retries(lambda: answer(item["question"], k=K, mode=mode, rerank=rerank))
         row["answer_s"] = time.perf_counter() - t
         row["answer"] = result["answer"]
         row.update({f"judge_{k}": v for k, v in judge_answer(item["question"], result).items()})
@@ -149,12 +149,13 @@ def main():
     parser.add_argument("--label", default="run", help="name for the results file")
     parser.add_argument("--answers", action="store_true", help="also generate and judge answers (uses Groq)")
     parser.add_argument("--mode", choices=["dense", "hybrid"], default="dense", help="retrieval method to score")
+    parser.add_argument("--rerank", action="store_true", help="rerank 30 candidates with a cross-encoder")
     args = parser.parse_args()
 
     items = json.loads((HERE / "eval_set.json").read_text(encoding="utf-8"))
     rows = []
     for item in items:
-        rows.append(run_question(item, args.answers, args.mode))
+        rows.append(run_question(item, args.answers, args.mode, args.rerank))
         print(f"{item['id']} done", end="\r", flush=True)
 
     summary = summarize(rows, args.answers)
@@ -163,7 +164,8 @@ def main():
     out = HERE / "results" / f"{args.label}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(
-        {"label": args.label, "mode": args.mode, "date": datetime.now().isoformat(timespec="seconds"),
+        {"label": args.label, "mode": args.mode, "rerank": args.rerank,
+         "date": datetime.now().isoformat(timespec="seconds"),
          "summary": summary, "rows": rows},
         indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nSaved {out.relative_to(HERE.parent)}")
