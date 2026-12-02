@@ -43,3 +43,62 @@ create index if not exists documents_embedding_idx
 create index if not exists documents_fts_idx on documents using gin (fts);
 -- Fast filtering and sorting by date, newest first (for questions like "this week").
 create index if not exists documents_published_idx on documents (published_at desc);
+
+
+-- ---------------------------------------------------------------------------------
+-- Hybrid search (Phase 3). Run this part in the Supabase SQL editor too; safe to re-run.
+--
+-- Two searches run side by side, then their rankings are merged:
+--   dense   = closest MEANING (the embedding column)
+--   lexical = shared WORDS (the fts column), like a classic search engine
+-- Merging uses Reciprocal Rank Fusion (RRF): each search gives a chunk 1 / (60 + rank) points,
+-- where rank is its place in that search's list (1 = best). A chunk found by both searches
+-- gets both scores added, so it rises to the top. Only ranks are used, not raw scores,
+-- because the two searches score on different scales and can't be compared directly.
+create or replace function hybrid_search(
+    query_text text,                 -- the question, used for the word search
+    query_embedding vector(384),     -- the same question as numbers, used for the meaning search
+    match_count int default 5,       -- how many chunks to return
+    candidates int default 30,       -- how many chunks each search contributes before merging
+    rrf_k int default 60             -- 60 is the usual RRF constant; larger flattens the rank differences
+)
+returns table (
+    id bigint, source text, url text, title text, published_at timestamptz,
+    chunk_index int, content text, score double precision, dense_rank int, lexical_rank int
+)
+language sql stable as $$
+    with dense as (
+        -- the `candidates` closest chunks by meaning, numbered 1, 2, 3...
+        select id, row_number() over (order by dist) as rank
+        from (
+            select id, embedding <=> query_embedding as dist
+            from documents order by dist limit candidates
+        ) nearest
+    ),
+    lexical as (
+        -- the question turned into a word query. plainto_tsquery drops filler words and
+        -- joins the rest with AND; replacing & with | makes it OR, so a chunk only needs to
+        -- match SOME of the words (questions contain words that no single article has).
+        -- Chunks are then ranked by how well they match.
+        select id, row_number() over (order by score desc) as rank
+        from (
+            select d.id, ts_rank_cd(d.fts, q.query) as score
+            from documents d,
+                 (select replace(plainto_tsquery('english', query_text)::text, '&', '|')::tsquery as query) q
+            where d.fts @@ q.query
+            order by score desc limit candidates
+        ) matched
+    ),
+    fused as (
+        -- full outer join keeps chunks that only one search found (missing rank = 0 points)
+        select coalesce(d.id, l.id) as id,
+               coalesce(1.0 / (rrf_k + d.rank), 0) + coalesce(1.0 / (rrf_k + l.rank), 0) as score,
+               d.rank as dense_rank, l.rank as lexical_rank
+        from dense d full outer join lexical l on d.id = l.id
+    )
+    select doc.id, doc.source, doc.url, doc.title, doc.published_at, doc.chunk_index, doc.content,
+           f.score::double precision, f.dense_rank::int, f.lexical_rank::int
+    from fused f join documents doc on doc.id = f.id
+    order by f.score desc
+    limit match_count;
+$$;

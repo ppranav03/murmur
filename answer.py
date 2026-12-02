@@ -24,9 +24,9 @@ def format_context(hits):
     )
 
 
-def answer(question, k=5):
+def answer(question, k=5, mode="dense"):
     with tracer.start_as_current_span("answer"):
-        hits = retrieve(question, k)
+        hits = retrieve(question, k, mode)
         with tracer.start_as_current_span("generate"):
             response = (template | llm).invoke({"context": format_context(hits), "question": question})
         return {"answer": response.content.strip(), "sources": hits}
