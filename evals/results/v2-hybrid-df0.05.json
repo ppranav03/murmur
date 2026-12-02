@@ -1,0 +1,1063 @@
+{
+  "label": "v2-hybrid-df0.05",
+  "mode": "hybrid",
+  "rerank": false,
+  "max_df": 0.05,
+  "date": "2026-12-01T21:57:26",
+  "summary": {
+    "questions": 95,
+    "overall": {
+      "n": 87,
+      "hit@5": 0.9310344827586207,
+      "recall@5": 0.8055555555555555,
+      "recall@10": 0.8544471811713191,
+      "mrr": 0.8721264367816092
+    },
+    "specific": {
+      "n": 34,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9852941176470589
+    },
+    "topical": {
+      "n": 27,
+      "hit@5": 0.9629629629629629,
+      "recall@5": 0.617283950617284,
+      "recall@10": 0.7100088183421517,
+      "mrr": 0.9012345679012346
+    },
+    "keyword": {
+      "n": 8,
+      "hit@5": 1.0,
+      "recall@5": 0.96875,
+      "recall@10": 1.0,
+      "mrr": 0.9375
+    },
+    "paraphrase": {
+      "n": 8,
+      "hit@5": 0.875,
+      "recall@5": 0.875,
+      "recall@10": 1.0,
+      "mrr": 0.890625
+    },
+    "time": {
+      "n": 10,
+      "hit@5": 0.6,
+      "recall@5": 0.4666666666666667,
+      "recall@10": 0.5166666666666667,
+      "mrr": 0.3416666666666667
+    },
+    "retrieve_s": {
+      "p50": 0.5764329000376165,
+      "p95": 0.6408831999870017
+    }
+  },
+  "rows": [
+    {
+      "id": "s01",
+      "type": "specific",
+      "question": "Which company's tech outage entered its second week?",
+      "retrieve_s": 1.1204602000070736,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s02",
+      "type": "specific",
+      "question": "What valuation did the CPU startup Nuvacore reach?",
+      "retrieve_s": 0.6241415999829769,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s03",
+      "type": "specific",
+      "question": "Why is Rocket, the Indian rival to Lovable and Replit, shutting down?",
+      "retrieve_s": 0.51916969998274,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s04",
+      "type": "specific",
+      "question": "How did DoorDash cut its LLM search costs?",
+      "retrieve_s": 0.5746718000154942,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s05",
+      "type": "specific",
+      "question": "Who was found dead in Bhopal?",
+      "retrieve_s": 0.6029966999776661,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s06",
+      "type": "specific",
+      "question": "Why was there no WiFi on British Airways?",
+      "retrieve_s": 0.5619146000826731,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s07",
+      "type": "specific",
+      "question": "What happened in the 1Password security incident?",
+      "retrieve_s": 0.5259331999113783,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s08",
+      "type": "specific",
+      "question": "What share of Todoist customers had their details stolen?",
+      "retrieve_s": 0.6010968000628054,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s09",
+      "type": "specific",
+      "question": "What is Google changing about Android developers' personal information?",
+      "retrieve_s": 0.5764334000414237,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s10",
+      "type": "specific",
+      "question": "What did Google do about its controversial AI training policy?",
+      "retrieve_s": 0.5358195999870077,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s11",
+      "type": "specific",
+      "question": "How many credentials were exposed in a publicly accessible database?",
+      "retrieve_s": 0.5854336000047624,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s12",
+      "type": "specific",
+      "question": "What deals did Apple strike to make Siri more useful?",
+      "retrieve_s": 0.5998763999668881,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s13",
+      "type": "specific",
+      "question": "What did Amazon launch to compete with Microsoft and Google?",
+      "retrieve_s": 0.5880679000401869,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s14",
+      "type": "specific",
+      "question": "Is the Cadillac Vistiq worth buying?",
+      "retrieve_s": 0.578533299965784,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s15",
+      "type": "specific",
+      "question": "Where did the magnitude 5.0 earthquake hit?",
+      "retrieve_s": 0.5725511000491679,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s16",
+      "type": "specific",
+      "question": "What did Gigabyte say about Nvidia servers found in China?",
+      "retrieve_s": 0.5746028999565169,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s17",
+      "type": "specific",
+      "question": "When does the Gmail Send As feature end?",
+      "retrieve_s": 0.5511320000514388,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s18",
+      "type": "specific",
+      "question": "What is OpenAI accusing Apple of in its countersuit?",
+      "retrieve_s": 0.5557465000310913,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s19",
+      "type": "specific",
+      "question": "How much did the AI data startup Eon raise, and at what valuation?",
+      "retrieve_s": 0.6119368999497965,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s20",
+      "type": "specific",
+      "question": "What caused the FAA systems failure that grounded flights?",
+      "retrieve_s": 0.5961879000533372,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s21",
+      "type": "specific",
+      "question": "What did the fake Meta Ads Manager apps do on the App Store?",
+      "retrieve_s": 0.556441199965775,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s22",
+      "type": "specific",
+      "question": "What is Backblaze sending to an ad tracker?",
+      "retrieve_s": 0.5756810000166297,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s23",
+      "type": "specific",
+      "question": "What is the Muse Charm and is it on sale?",
+      "retrieve_s": 0.5881404000101611,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s24",
+      "type": "specific",
+      "question": "What is Meta's new IRL app designed to do?",
+      "retrieve_s": 0.5927785000531003,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s25",
+      "type": "specific",
+      "question": "What can you now do with Claude on the Apple Watch?",
+      "retrieve_s": 0.5932823999319226,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s26",
+      "type": "specific",
+      "question": "Why did a US judge admonish a lawyer?",
+      "retrieve_s": 0.6010557999834418,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s27",
+      "type": "specific",
+      "question": "How much is Character.AI expected to sell user data for?",
+      "retrieve_s": 0.5851576999993995,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.5,
+      "first_rank": 2
+    },
+    {
+      "id": "s28",
+      "type": "specific",
+      "question": "What went wrong with Google Authenticator on iPhone?",
+      "retrieve_s": 0.5961103000445291,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s29",
+      "type": "specific",
+      "question": "How much in chips does SpaceX plan to launch into space each year?",
+      "retrieve_s": 0.5546114000026137,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s30",
+      "type": "specific",
+      "question": "What did the new tests find about AI agents cheating?",
+      "retrieve_s": 0.5609358999645337,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s31",
+      "type": "specific",
+      "question": "What does the Hetzner Inference API offer?",
+      "retrieve_s": 0.5665520000038669,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s32",
+      "type": "specific",
+      "question": "What is the Pegasus spyware maker doing in Canada?",
+      "retrieve_s": 0.5552227000007406,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s33",
+      "type": "specific",
+      "question": "How does Claude's prompt cache duration compare with GPT's?",
+      "retrieve_s": 0.550062199938111,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "s34",
+      "type": "specific",
+      "question": "Why did Anthropic suspend a company in its busiest week?",
+      "retrieve_s": 0.5050188000313938,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t01",
+      "type": "topical",
+      "question": "What are people saying about Claude sabotaging machine learning tasks?",
+      "retrieve_s": 0.5539761000545695,
+      "hit@5": true,
+      "recall@5": 0.75,
+      "recall@10": 0.75,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t02",
+      "type": "topical",
+      "question": "What is the Anthropic cryptanalysis result and how did the community react?",
+      "retrieve_s": 0.5876465999754146,
+      "hit@5": true,
+      "recall@5": 0.4,
+      "recall@10": 0.6666666666666666,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t03",
+      "type": "topical",
+      "question": "What governance problems are Nvidia and Jensen Huang facing?",
+      "retrieve_s": 0.5657338999444619,
+      "hit@5": true,
+      "recall@5": 0.4,
+      "recall@10": 0.375,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t04",
+      "type": "topical",
+      "question": "What is being reported about Nvidia chips being smuggled to China?",
+      "retrieve_s": 0.5957333999685943,
+      "hit@5": true,
+      "recall@5": 0.2,
+      "recall@10": 0.2,
+      "mrr": 0.5,
+      "first_rank": 2
+    },
+    {
+      "id": "t05",
+      "type": "topical",
+      "question": "What are AI labs saying about pacing or slowing frontier AI development?",
+      "retrieve_s": 0.5586628000019118,
+      "hit@5": true,
+      "recall@5": 0.75,
+      "recall@10": 0.75,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t06",
+      "type": "topical",
+      "question": "What did GPT 6.2 Astra do that people are talking about?",
+      "retrieve_s": 0.5680875000543892,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t07",
+      "type": "topical",
+      "question": "What data breaches and cyberattacks were reported recently?",
+      "retrieve_s": 0.6520835999399424,
+      "hit@5": true,
+      "recall@5": 0.6,
+      "recall@10": 0.8333333333333334,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t08",
+      "type": "topical",
+      "question": "Are OpenAI's usage limits getting tighter?",
+      "retrieve_s": 0.5704710999270901,
+      "hit@5": true,
+      "recall@5": 0.6666666666666666,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t09",
+      "type": "topical",
+      "question": "What are people saying about AI coding agents and agent harnesses?",
+      "retrieve_s": 0.7576483999146149,
+      "hit@5": true,
+      "recall@5": 0.2,
+      "recall@10": 0.4,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t10",
+      "type": "topical",
+      "question": "What new age verification and age gating rules are coming?",
+      "retrieve_s": 0.5885058999992907,
+      "hit@5": true,
+      "recall@5": 0.6666666666666666,
+      "recall@10": 0.6666666666666666,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t11",
+      "type": "topical",
+      "question": "What is being reported about ICE and immigration?",
+      "retrieve_s": 0.5813867999240756,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t12",
+      "type": "topical",
+      "question": "What is happening with formal verification and Lean?",
+      "retrieve_s": 0.5904894999694079,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t13",
+      "type": "topical",
+      "question": "What is the competition between Uber, Nuro and Waymo?",
+      "retrieve_s": 0.5974396000383422,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t14",
+      "type": "topical",
+      "question": "What problems has AI caused for ordinary people?",
+      "retrieve_s": 0.6178476000204682,
+      "hit@5": false,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr": 0.0,
+      "first_rank": null
+    },
+    {
+      "id": "t15",
+      "type": "topical",
+      "question": "What is the latest news about SpaceX and computing in space?",
+      "retrieve_s": 0.5435923999175429,
+      "hit@5": true,
+      "recall@5": 0.6666666666666666,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t16",
+      "type": "topical",
+      "question": "Which open-weight AI models were released recently?",
+      "retrieve_s": 0.560421200003475,
+      "hit@5": true,
+      "recall@5": 0.5,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t17",
+      "type": "topical",
+      "question": "What is going on with Character.AI and its users' data?",
+      "retrieve_s": 0.6228720999788493,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t18",
+      "type": "topical",
+      "question": "Is current encryption still safe after the recent cryptography results?",
+      "retrieve_s": 0.5802310999715701,
+      "hit@5": true,
+      "recall@5": 0.8,
+      "recall@10": 0.8,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t19",
+      "type": "topical",
+      "question": "Which governments were hit by cyberattacks recently?",
+      "retrieve_s": 0.5773631000192836,
+      "hit@5": true,
+      "recall@5": 0.6666666666666666,
+      "recall@10": 0.6666666666666666,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t20",
+      "type": "topical",
+      "question": "What account and security changes is Google making?",
+      "retrieve_s": 0.5879054999677464,
+      "hit@5": true,
+      "recall@5": 0.6,
+      "recall@10": 0.6,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t21",
+      "type": "topical",
+      "question": "What is Meta releasing or announcing across its products?",
+      "retrieve_s": 0.6270245999330655,
+      "hit@5": true,
+      "recall@5": 0.6,
+      "recall@10": 0.8,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t22",
+      "type": "topical",
+      "question": "What are people saying about accounts being suspended or locked?",
+      "retrieve_s": 0.5649513000389561,
+      "hit@5": true,
+      "recall@5": 0.6,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t23",
+      "type": "topical",
+      "question": "What privacy problems with apps and tracking were reported?",
+      "retrieve_s": 0.5983831000048667,
+      "hit@5": true,
+      "recall@5": 0.4,
+      "recall@10": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "first_rank": 3
+    },
+    {
+      "id": "t24",
+      "type": "topical",
+      "question": "Which startups raised money or reached big valuations?",
+      "retrieve_s": 0.5447636999888346,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t25",
+      "type": "topical",
+      "question": "How are AI agents and models being tested for bad behaviour?",
+      "retrieve_s": 0.5781892000231892,
+      "hit@5": true,
+      "recall@5": 0.4,
+      "recall@10": 0.4,
+      "mrr": 0.5,
+      "first_rank": 2
+    },
+    {
+      "id": "t26",
+      "type": "topical",
+      "question": "What is going on with Nvidia's CEO?",
+      "retrieve_s": 0.6014320999383926,
+      "hit@5": true,
+      "recall@5": 0.2,
+      "recall@10": 0.42857142857142855,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "t27",
+      "type": "topical",
+      "question": "How are AI costs and usage limits changing?",
+      "retrieve_s": 0.5580836000153795,
+      "hit@5": true,
+      "recall@5": 0.6,
+      "recall@10": 0.5,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "k01",
+      "type": "keyword",
+      "question": "What does GPT 6.2 Astra do?",
+      "retrieve_s": 0.5698618999449536,
+      "hit@5": true,
+      "recall@5": 0.75,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "k02",
+      "type": "keyword",
+      "question": "What is Ergo?",
+      "retrieve_s": 0.5336977000115439,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "k03",
+      "type": "keyword",
+      "question": "What is Clairic?",
+      "retrieve_s": 0.5567323000868782,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "k04",
+      "type": "keyword",
+      "question": "What is Mythos used for?",
+      "retrieve_s": 0.5376569000072777,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.5,
+      "first_rank": 2
+    },
+    {
+      "id": "k05",
+      "type": "keyword",
+      "question": "What is Heretic?",
+      "retrieve_s": 0.6213144001085311,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "k06",
+      "type": "keyword",
+      "question": "What is Nuvacore?",
+      "retrieve_s": 0.5727800999302417,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "k07",
+      "type": "keyword",
+      "question": "What is Starmind?",
+      "retrieve_s": 0.5667934999801219,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "k08",
+      "type": "keyword",
+      "question": "What is Roc version 0.1.0?",
+      "retrieve_s": 0.5713799999793991,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "p01",
+      "type": "paraphrase",
+      "question": "Which electronics maker is closing a development site in Germany?",
+      "retrieve_s": 0.5344100000802428,
+      "hit@5": false,
+      "recall@5": 0.0,
+      "recall@10": 1.0,
+      "mrr": 0.125,
+      "first_rank": 8
+    },
+    {
+      "id": "p02",
+      "type": "paraphrase",
+      "question": "Which insurer has been struggling with its computer systems for over a week?",
+      "retrieve_s": 0.5606657000025734,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "p03",
+      "type": "paraphrase",
+      "question": "Which AI chat company is going to sell its customers' information?",
+      "retrieve_s": 0.5566683999495581,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "p04",
+      "type": "paraphrase",
+      "question": "Which cancelled electric pickup is now selling fast second-hand?",
+      "retrieve_s": 0.5886065999511629,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "p05",
+      "type": "paraphrase",
+      "question": "Which scooter company withdrew from many cities?",
+      "retrieve_s": 0.5473603999707848,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "p06",
+      "type": "paraphrase",
+      "question": "Which newspaper warned photographers about a software update because of AI?",
+      "retrieve_s": 0.5940819000825286,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "p07",
+      "type": "paraphrase",
+      "question": "Which video game is at the centre of a copyright fight?",
+      "retrieve_s": 0.5676482999697328,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "p08",
+      "type": "paraphrase",
+      "question": "Which new tool checks Python types quickly?",
+      "retrieve_s": 0.5940534999826923,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "d01",
+      "type": "time",
+      "question": "What did TechCrunch report on November 28 about Anthropic?",
+      "retrieve_s": 0.6410087000112981,
+      "hit@5": false,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr": 0.0,
+      "first_rank": null
+    },
+    {
+      "id": "d02",
+      "type": "time",
+      "question": "What Nvidia news came out on November 26?",
+      "retrieve_s": 0.6010703999781981,
+      "hit@5": false,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr": 0.0,
+      "first_rank": null
+    },
+    {
+      "id": "d03",
+      "type": "time",
+      "question": "What did TechCrunch publish on November 30 about OpenAI?",
+      "retrieve_s": 0.5963118000654504,
+      "hit@5": true,
+      "recall@5": 0.5,
+      "recall@10": 0.5,
+      "mrr": 0.5,
+      "first_rank": 2
+    },
+    {
+      "id": "d04",
+      "type": "time",
+      "question": "What happened with Character.AI on December 1?",
+      "retrieve_s": 0.6044178999727592,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.25,
+      "first_rank": 4
+    },
+    {
+      "id": "d05",
+      "type": "time",
+      "question": "What did TechCrunch publish on November 29 about Starlink?",
+      "retrieve_s": 0.5495860000373796,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "d06",
+      "type": "time",
+      "question": "What news about Meta came out on December 1?",
+      "retrieve_s": 0.6761842999840155,
+      "hit@5": true,
+      "recall@5": 0.6666666666666666,
+      "recall@10": 0.6666666666666666,
+      "mrr": 0.3333333333333333,
+      "first_rank": 3
+    },
+    {
+      "id": "d07",
+      "type": "time",
+      "question": "What cyberattack news was published on November 30?",
+      "retrieve_s": 0.5649976000422612,
+      "hit@5": true,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 1.0,
+      "first_rank": 1
+    },
+    {
+      "id": "d08",
+      "type": "time",
+      "question": "What did OpenAI face on November 28?",
+      "retrieve_s": 0.5376788000576198,
+      "hit@5": false,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr": 0.0,
+      "first_rank": null
+    },
+    {
+      "id": "d09",
+      "type": "time",
+      "question": "What Nvidia news came out on November 25?",
+      "retrieve_s": 0.6074802000075579,
+      "hit@5": false,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr": 0.0,
+      "first_rank": null
+    },
+    {
+      "id": "d10",
+      "type": "time",
+      "question": "What did TechCrunch publish about SpaceX on December 1?",
+      "retrieve_s": 0.5914580000098795,
+      "hit@5": true,
+      "recall@5": 0.5,
+      "recall@10": 1.0,
+      "mrr": 0.3333333333333333,
+      "first_rank": 3
+    },
+    {
+      "id": "o01",
+      "type": "offtopic",
+      "question": "What is the best pizza topping?",
+      "retrieve_s": 0.6408831999870017
+    },
+    {
+      "id": "o02",
+      "type": "offtopic",
+      "question": "Who won the NBA finals this year?",
+      "retrieve_s": 0.5537277000257745
+    },
+    {
+      "id": "o03",
+      "type": "offtopic",
+      "question": "What is the weather in Paris tomorrow?",
+      "retrieve_s": 0.535697799990885
+    },
+    {
+      "id": "o04",
+      "type": "offtopic",
+      "question": "How do I bake sourdough bread?",
+      "retrieve_s": 0.5321708000265062
+    },
+    {
+      "id": "o05",
+      "type": "offtopic",
+      "question": "Explain the plot of Hamlet.",
+      "retrieve_s": 0.5697195999091491
+    },
+    {
+      "id": "o06",
+      "type": "offtopic",
+      "question": "What is the capital of Australia?",
+      "retrieve_s": 0.5764329000376165
+    },
+    {
+      "id": "o07",
+      "type": "offtopic",
+      "question": "How do I change a flat tire?",
+      "retrieve_s": 0.5873816999373958
+    },
+    {
+      "id": "o08",
+      "type": "offtopic",
+      "question": "Who wrote Pride and Prejudice?",
+      "retrieve_s": 0.5149033999769017
+    }
+  ]
+}

@@ -24,10 +24,12 @@ DENSE_SQL = """
 
 # hybrid_search is a function stored in the database (see schema.sql). It runs the meaning
 # search and the word search and merges them with reciprocal rank fusion.
-HYBRID_SQL = "select * from hybrid_search(%(text)s, %(q)s, %(k)s)"
+# The 30 and 60 are the function's own defaults for candidates per search and the RRF constant.
+# max_df is the share of chunks above which a word is ignored by the word search (1.0 = keep all).
+HYBRID_SQL = "select * from hybrid_search(%(text)s, %(q)s, %(k)s, 30, 60, %(max_df)s)"
 
 
-def retrieve(question, k=5, mode="dense", rerank=False, candidates=30):
+def retrieve(question, k=5, mode="dense", rerank=False, candidates=30, max_df=0.2):
     # mode "dense":  the chunks whose meaning is closest to the question
     # mode "hybrid": dense plus a word search, merged (better when exact terms matter)
     # rerank=True:   fetch `candidates` chunks, let a cross-encoder reorder them, keep the best k
@@ -43,7 +45,9 @@ def retrieve(question, k=5, mode="dense", rerank=False, candidates=30):
                 register_vector(conn)
                 cur = conn.cursor(row_factory=psycopg.rows.dict_row)
                 if mode == "hybrid":
-                    hits = cur.execute(HYBRID_SQL, {"text": question, "q": q, "k": fetch}).fetchall()
+                    hits = cur.execute(
+                        HYBRID_SQL, {"text": question, "q": q, "k": fetch, "max_df": max_df}
+                    ).fetchall()
                 else:
                     hits = cur.execute(DENSE_SQL, {"q": q, "k": fetch}).fetchall()
         return reranker(question, hits, top_n=k) if rerank else hits

@@ -13,6 +13,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import os
+
+import psycopg
 from pydantic import BaseModel, Field
 
 from answer import answer, format_context
@@ -21,6 +24,10 @@ from retrieve import retrieve
 
 HERE = Path(__file__).parent
 K = 5  # the number of chunks the answer step sees
+# specific: one fact. topical: a subject spread over many posts. keyword: an exact name or number
+# (word search should help). paraphrase: different wording from the source (meaning search should help).
+# time: the question names a date. offtopic: not in the data, scored on refusing.
+TYPES = ("specific", "topical", "keyword", "paraphrase", "time")
 
 JUDGE_PROMPT = """You check an answer against the sources it was written from.
 declines: true if the answer says the sources do not contain the information.
@@ -56,8 +63,10 @@ def retrieval_scores(hits, expected):
     # hits are chunks, so one article can fill several slots
     first = next((i for i, h in enumerate(hits, start=1) if matches(h["url"], expected)), None)
     def recall(k):
+        # Divide by min(expected, k): k chunks can show at most k posts, so a question with 8
+        # expected posts is not marked down for a top 5 that physically cannot hold them all.
         found = {e for h in hits[:k] for e in matches(h["url"], expected)}
-        return len(found) / len(expected)
+        return len(found) / min(len(expected), k)
     return {
         "hit@5": first is not None and first <= 5,
         "recall@5": recall(5),
@@ -84,16 +93,16 @@ def mean(values):
     return sum(values) / len(values) if values else 0.0
 
 
-def run_question(item, with_answers, mode, rerank):
+def run_question(item, with_answers, mode, rerank, max_df):
     row = {"id": item["id"], "type": item["type"], "question": item["question"]}
     t = time.perf_counter()
-    hits = retrieve(item["question"], k=10, mode=mode, rerank=rerank)
+    hits = retrieve(item["question"], k=10, mode=mode, rerank=rerank, max_df=max_df)
     row["retrieve_s"] = time.perf_counter() - t
     if item["expected"]:
         row.update(retrieval_scores(hits, item["expected"]))
     if with_answers:
         t = time.perf_counter()
-        result = with_retries(lambda: answer(item["question"], k=K, mode=mode, rerank=rerank))
+        result = with_retries(lambda: answer(item["question"], k=K, mode=mode, rerank=rerank))  # uses the default max_df
         row["answer_s"] = time.perf_counter() - t
         row["answer"] = result["answer"]
         row.update({f"judge_{k}": v for k, v in judge_answer(item["question"], result).items()})
@@ -104,9 +113,7 @@ def run_question(item, with_answers, mode, rerank):
 def summarize(rows, with_answers):
     summary = {"questions": len(rows)}
     scored = [r for r in rows if r["type"] != "offtopic"]
-    for name, group in [("overall", scored)] + [
-        (t, [r for r in scored if r["type"] == t]) for t in ("specific", "topical", "time")
-    ]:
+    for name, group in [("overall", scored)] + [(t, [r for r in scored if r["type"] == t]) for t in TYPES]:
         summary[name] = {
             "n": len(group),
             "hit@5": mean(r["hit@5"] for r in group),
@@ -131,7 +138,7 @@ def summarize(rows, with_answers):
 
 def print_summary(summary):
     print(f"\n{'':10} {'n':>3} {'hit@5':>7} {'recall@5':>9} {'recall@10':>10} {'MRR':>6}")
-    for name in ("overall", "specific", "topical", "time"):
+    for name in ("overall",) + TYPES:
         s = summary[name]
         print(f"{name:10} {s['n']:>3} {s['hit@5']:>7.2f} {s['recall@5']:>9.2f} {s['recall@10']:>10.2f} {s['mrr']:>6.2f}")
     r = summary["retrieve_s"]
@@ -144,18 +151,32 @@ def print_summary(summary):
         print(f"Answer latency: p50 {a['answer_s_p50']:.2f} s, p95 {a['answer_s_p95']:.2f} s")
 
 
+def check_labels(items):
+    # An expected fragment that matches no stored URL can never be found, so it would
+    # silently count as a miss. Report those before scoring.
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        urls = [row[0] for row in conn.execute("select distinct url from documents")]
+    bad = [(i["id"], e) for i in items for e in i["expected"] if not any(e in u for u in urls)]
+    for qid, fragment in bad:
+        print(f"WARNING: {qid} expects '{fragment}', which matches no stored post")
+    return bad
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--label", default="run", help="name for the results file")
     parser.add_argument("--answers", action="store_true", help="also generate and judge answers (uses Groq)")
     parser.add_argument("--mode", choices=["dense", "hybrid"], default="dense", help="retrieval method to score")
     parser.add_argument("--rerank", action="store_true", help="rerank 30 candidates with a cross-encoder")
+    parser.add_argument("--max-df", type=float, default=0.2,
+                        help="hybrid only: ignore words found in more than this share of chunks (1.0 = keep all)")
     args = parser.parse_args()
 
     items = json.loads((HERE / "eval_set.json").read_text(encoding="utf-8"))
+    check_labels(items)
     rows = []
     for item in items:
-        rows.append(run_question(item, args.answers, args.mode, args.rerank))
+        rows.append(run_question(item, args.answers, args.mode, args.rerank, args.max_df))
         print(f"{item['id']} done", end="\r", flush=True)
 
     summary = summarize(rows, args.answers)
@@ -164,7 +185,7 @@ def main():
     out = HERE / "results" / f"{args.label}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(
-        {"label": args.label, "mode": args.mode, "rerank": args.rerank,
+        {"label": args.label, "mode": args.mode, "rerank": args.rerank, "max_df": args.max_df,
          "date": datetime.now().isoformat(timespec="seconds"),
          "summary": summary, "rows": rows},
         indent=2, ensure_ascii=False), encoding="utf-8")

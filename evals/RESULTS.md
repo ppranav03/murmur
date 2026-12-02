@@ -168,6 +168,91 @@ Untried options (each a small change): a smaller, faster reranker (for example a
 fewer candidates (15), shorter input per chunk (cap the token length), and removing duplicate chunks from the same article before reranking.
 For the current corpus size and these questions, dense or hybrid search alone is the better trade-off.
 
+## Eval set v2 (95 questions)
+
+All results above (Phases 2 - 4) used **eval set v1**: 40 questions, kept as `evals/eval_set_v1.json`. On 2026-12-01 the set was expanded to
+**95 questions** (`evals/eval_set.json`), because 35 scored questions were too few to tell dense, hybrid and reranking apart.
+v1 and v2 results are not comparable; use v2 for anything from here on.
+
+| Type | Count | What it tests |
+|---|---|---|
+| specific | 34 | one fact from one article |
+| topical | 27 | a subject spread over several posts (expected lists of 2 - 8 posts, completed by full-text search of the corpus) |
+| keyword | 8 | an exact name or number ("What is Ergo?"), where word search should help |
+| paraphrase | 8 | different wording from the source ("Which scooter company withdrew from many cities?"), where meaning search should help |
+| time | 10 | the question names a date |
+| off-topic | 8 | not in the data; scored on refusing |
+
+Changes from v1: the original 40 questions are kept, with fuller expected lists where newer posts also answer them (`t03`, `t04`, `t07`, `t09`);
+`run_eval.py` now checks that every expected URL fragment matches a stored post and warns if not (none did).
+
+### Baseline on v2 (retrieval only, corpus 289 posts / 489 chunks)
+
+Files: `evals/results/v2-dense.json`, `evals/results/v2-hybrid.json`. 87 scored questions.
+
+| Type | n | dense hit@5 / recall@5 / MRR | hybrid hit@5 / recall@5 / MRR |
+|---|---|---|---|
+| overall | 87 | 0.93 / 0.80 / 0.90 | 0.94 / 0.81 / 0.91 |
+| specific | 34 | 1.00 / 0.99 / 1.00 | 1.00 / 1.00 / 1.00 |
+| topical | 27 | 0.96 / 0.59 / 0.93 | 0.96 / 0.58 / 0.92 |
+| keyword | 8 | 0.88 / 0.84 / 0.88 | 0.88 / 0.84 / 0.88 |
+| paraphrase | 8 | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| time | 10 | 0.60 / 0.50 / 0.41 | 0.70 / 0.57 / 0.52 |
+
+Retrieval latency: dense p50 0.55 s / p95 0.59 s, hybrid p50 0.56 s / p95 0.59 s. Recall@10 overall: dense 0.86, hybrid 0.87.
+Reranking has not been re-run on v2 (about 12 s per question, so roughly 17 minutes per variant).
+
+What the larger set shows:
+- **Dense and hybrid are still tied overall**, now on 87 questions instead of 35. Hybrid is slightly ahead on time-bound questions (hit@5 0.70 vs 0.60), which is
+  3 more questions' worth of luck at most.
+- **Specific and paraphrase questions are essentially solved by plain dense search** (1.00). There is little headroom there.
+- **Topical recall is the weak spot** (0.57), and the **time-bound questions** (0.60) because dates are not used (Phase 5).
+- **Keyword questions did not favour hybrid**, against expectation. The one miss, `k04` ("What is Mythos used for?"), is missed by both. Diagnosis:
+  the question's stemmed word "use" matches 218 of the 489 chunks while "mythos" matches only 2. Postgres's ranking does not weigh rare words more
+  than common ones, so chunks full of "use" outrank the one chunk about Mythos in the word search (it came 17th), and reciprocal rank fusion then
+  buries it at rank 32. This supports the earlier guess that common words dominate the word search.
+- **Metric fix:** many topical questions list 5 - 8 expected posts, but recall@5 only sees 5 chunks, so recall is now divided by min(expected, k) instead
+  of the number expected. The effect was small (topical recall@5 0.57 -> 0.59 dense, 0.57 -> 0.58 hybrid; recall@10 unchanged), so topical recall is low
+  mostly because relevant posts are not retrieved, not because of the cap. The tables in this section use the new definition; the old-definition
+  files are kept as `v2-dense-oldrecall.json` and `v2-hybrid-oldrecall.json`.
+
+### Word-search fix: ignore very common words (`max_df`)
+
+Following the `k04` diagnosis, `hybrid_search()` now drops any question word found in more than `max_df` of all chunks before the word search
+(falling back to all words if none are rare enough). `max_df = 1.0` is the original behaviour. Retrieval only, 87 questions, same corpus
+(289 posts / 489 chunks). Files: `evals/results/v2-hybrid-df<value>.json`.
+
+| max_df | hit@5 | recall@5 | recall@10 | MRR | keyword hit@5 | paraphrase hit@5 | topical recall@5 |
+|---|---|---|---|---|---|---|---|
+| dense only (reference) | 0.93 | 0.80 | 0.86 | 0.90 | 0.88 | 1.00 | 0.59 |
+| 1.0 (original hybrid; matches the earlier run exactly) | 0.94 | 0.81 | 0.87 | 0.91 | 0.88 | 1.00 | 0.58 |
+| 0.05 | 0.93 | 0.81 | 0.85 | 0.87 | 1.00 | 0.88 | 0.62 |
+| 0.1 | 0.94 | 0.83 | 0.88 | 0.90 | 1.00 | 0.88 | 0.63 |
+| **0.2 (chosen)** | **0.95** | **0.83** | **0.89** | **0.92** | 1.00 | 1.00 | 0.62 |
+
+Retrieval latency is unchanged at about 0.57 s p50 / 0.63 s p95.
+
+**Result: a small but consistent improvement at `max_df = 0.2`.** Against the original hybrid (1.0), recall@5 is better on 6 questions and worse on none:
+- `k04` ("What is Mythos used for?"), the question that motivated the change: missed -> found at rank 2 (recall@5 0.00 -> 1.00).
+- Five topical questions improve: `t05` 0.50 -> 0.75, `t09` 0.20 -> 0.40, `t16` 0.25 -> 0.50, `t25` 0.20 -> 0.40, `t27` 0.20 -> 0.40.
+- Hybrid is now clearly ahead of dense on keyword questions (hit@5 1.00 vs 0.88) and slightly ahead overall (0.95 / 0.83 / 0.89 / 0.92 vs 0.93 / 0.80 / 0.86 / 0.90).
+
+Why 0.2 and not tighter: at 0.1 and 0.05 the filter also drops useful words that are merely fairly common (for example "agent" at 10.4% of chunks and
+"code" at 10.6%), leaving too little to search on. Paraphrase questions fall to 0.88 and, at 0.05, time-bound and MRR also fall.
+
+Caveats: the gain is about 2 points on recall, and 6 of 87 questions changed, so it is real but modest. `k04` is the question the change was designed for, but the five
+topical gains are independent of it. Four threshold values were tried and the best was kept, so some optimism is possible; there were no regressions
+at the chosen value. Still missed at 0.2: `t14` (a vague question), and three time-bound questions (`d01`, `d02`, `d09`), which need date handling (Phase 5).
+
+## Summary on eval set v2 (87 scored questions, corpus 289 posts / 489 chunks)
+
+| Method | hit@5 | recall@5 | recall@10 | MRR | Retrieval p50 / p95 |
+|---|---|---|---|---|---|
+| Dense | 0.93 | 0.80 | 0.86 | 0.90 | 0.55 s / 0.59 s |
+| Hybrid, all words (original) | 0.94 | 0.81 | 0.87 | 0.91 | 0.56 s / 0.70 s |
+| **Hybrid, common words ignored (`max_df` 0.2)** | **0.95** | **0.83** | **0.89** | **0.92** | 0.58 s / 0.63 s |
+| Dense + rerank (v1 set only; not yet run on v2) | | | | | about 11 s |
+
 ## Phase 5: query rewriting
 
 _To fill in._

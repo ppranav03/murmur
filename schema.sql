@@ -55,12 +55,18 @@ create index if not exists documents_published_idx on documents (published_at de
 -- where rank is its place in that search's list (1 = best). A chunk found by both searches
 -- gets both scores added, so it rises to the top. Only ranks are used, not raw scores,
 -- because the two searches score on different scales and can't be compared directly.
+-- The function's list of inputs changed (max_df was added), and Postgres treats a different list as a
+-- different function, so the old version is removed first to avoid two competing copies.
+drop function if exists hybrid_search(text, vector, int, int, int);
+
 create or replace function hybrid_search(
     query_text text,                 -- the question, used for the word search
     query_embedding vector(384),     -- the same question as numbers, used for the meaning search
     match_count int default 5,       -- how many chunks to return
     candidates int default 30,       -- how many chunks each search contributes before merging
-    rrf_k int default 60             -- 60 is the usual RRF constant; larger flattens the rank differences
+    rrf_k int default 60,            -- 60 is the usual RRF constant; larger flattens the rank differences
+    max_df double precision default 0.2  -- the word search ignores any word found in more than this share of
+                                         -- chunks (0.2 = 20%). 1.0 keeps every word, the original behaviour.
 )
 returns table (
     id bigint, source text, url text, title text, published_at timestamptz,
@@ -75,16 +81,30 @@ language sql stable as $$
             from documents order by dist limit candidates
         ) nearest
     ),
+    terms as (
+        -- the question's searchable words (lowercased, trimmed, filler words dropped), each
+        -- with the number of chunks that contain it (df = "document frequency")
+        select w, (select count(*) from documents d where d.fts @@ quote_literal(w)::tsquery) as df
+        from unnest(tsvector_to_array(to_tsvector('english', query_text))) as w
+    ),
+    lexical_query as (
+        -- Postgres ranks a match by how often the word appears, not by how RARE it is, so a common
+        -- word like "use" (in nearly half the chunks) can outrank a rare, telling word like
+        -- "mythos". Fix: keep only the words found in at most max_df of all chunks. If every word
+        -- is common, fall back to all of them so the search still has something to match.
+        -- string_agg joins the words with | (OR); a chunk only needs to match SOME of them.
+        select coalesce(
+            (select string_agg(quote_literal(w), ' | ') from terms
+              where df <= max_df * (select count(*) from documents)),
+            (select string_agg(quote_literal(w), ' | ') from terms)
+        )::tsquery as query
+    ),
     lexical as (
-        -- the question turned into a word query. plainto_tsquery drops filler words and
-        -- joins the rest with AND; replacing & with | makes it OR, so a chunk only needs to
-        -- match SOME of the words (questions contain words that no single article has).
-        -- Chunks are then ranked by how well they match.
+        -- chunks matching that word query, best match first, numbered 1, 2, 3...
         select id, row_number() over (order by score desc) as rank
         from (
             select d.id, ts_rank_cd(d.fts, q.query) as score
-            from documents d,
-                 (select replace(plainto_tsquery('english', query_text)::text, '&', '|')::tsquery as query) q
+            from documents d, lexical_query q
             where d.fts @@ q.query
             order by score desc limit candidates
         ) matched
