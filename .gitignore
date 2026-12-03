@@ -1,6 +1,6 @@
 venv
 .venv
-experiments/
+personal-notes/
 __pycache__
 wav_files/
 logs/

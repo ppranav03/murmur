@@ -1,0 +1,40 @@
+# Daily ingestion: fetch new posts from every source, embed them and store them in Supabase.
+# GitHub's cron runs in UTC and can start late when GitHub is busy, so it is scheduled early.
+name: Daily ingest
+
+on:
+  schedule:
+    - cron: "30 9 * * *"   # every day at 09:30 UTC (about 4:30 or 5:30 a.m. Eastern)
+  workflow_dispatch:        # adds a "Run workflow" button on the Actions tab for manual runs
+
+jobs:
+  ingest:
+    # Windows, because uv.lock only resolves packages for Windows (see pyproject.toml)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      # Keep the downloaded embedding model inside the workspace so the cache step can save it
+      HF_HOME: ${{ github.workspace }}\.hf-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs uv and Python 3.12, and caches downloaded packages between runs
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      # Reuses the embedding model (bge-small) from earlier runs instead of downloading it each time
+      - uses: actions/cache@v4
+        with:
+          path: .hf-cache
+          key: hf-models-bge-small-en-v1.5
+
+      - name: Install packages
+        run: uv sync --locked
+
+      - name: Ingest
+        env:
+          # Stored under Settings > Secrets and variables > Actions; GitHub hides it in the logs
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run python ingest.py

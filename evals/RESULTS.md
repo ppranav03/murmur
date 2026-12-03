@@ -2,7 +2,7 @@
 
 Each phase is scored with the same questions (`evals/eval_set.json`, 40 questions) by
 `uv run python -m evals.run_eval --label <name> [--answers]`. Raw per-question results are in `evals/results/<name>.json`.
-See `experiments/eval_metrics_explained.md` for what each metric means.
+See `personal-notes/eval_metrics_explained.md` for what each metric means.
 
 ## Summary
 
