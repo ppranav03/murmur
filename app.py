@@ -59,7 +59,7 @@ with st.sidebar:
     show_pipeline = st.checkbox("Show pipeline details")
     try:
         posts, chunks, first, last = corpus_stats()
-        st.caption(f"{posts} posts ({chunks} chunks) from TechCrunch and Hacker News, {first:%b %d} to {last:%b %d}.")
+        st.caption(f"{posts} posts ({chunks} chunks) from TechCrunch, Hacker News and Bluesky, {first:%b %d} to {last:%b %d}.")
     except Exception:
         st.caption("Could not read corpus stats.")
 

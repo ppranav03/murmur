@@ -6,7 +6,7 @@ Murmur collects what tech news sites and social platforms are saying, analyzes i
 
 Today Murmur takes one topic, asks each source what it is saying about it, and prints a structured analysis per source (sentiment, themes, notable posts).
 
-- **Sources.** `sources/` holds one module per source with the same interface, `run(topic)`: TechCrunch (RSS plus article extraction with trafilatura) and Hacker News (Algolia search plus top comments, no key needed).
+- **Sources.** `sources/` holds one module per source with the same interface, `run(topic)`: TechCrunch (RSS plus article extraction with trafilatura) and Hacker News (Algolia search plus top comments, no key needed) and Bluesky (posts from a hand-picked list of tech accounts with at least 20 likes, public API, no key needed).
 - **Analysis.** Each source sends its posts to Groq (`openai/gpt-oss-120b` through LangChain) and gets back a small structured result.
 - **Orchestration.** `script.py` fans out all sources in parallel with LangGraph.
 - **Reliability.** Fetches and model calls retry with backoff. A failing source returns `status: failed` instead of stopping the run.

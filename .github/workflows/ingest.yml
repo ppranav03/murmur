@@ -1,10 +1,11 @@
 # Daily ingestion: fetch new posts from every source, embed them and store them in Supabase.
-# GitHub's cron runs in UTC and can start late when GitHub is busy, so it is scheduled early.
+# GitHub's cron can start late (or skip a run) when GitHub is busy, so it is scheduled early.
 name: Daily ingest
 
 on:
   schedule:
-    - cron: "34 15 * * *"   # every day at 09:30 UTC (about 4:30 or 5:30 a.m. Eastern)
+    # every day at 5:17 a.m. New York time; an odd minute because :00 and :30 are GitHub's busiest
+    - cron: "17 5 * * *"
       timezone: 'America/New_York'
   workflow_dispatch:        # adds a "Run workflow" button on the Actions tab for manual runs
 

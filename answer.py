@@ -7,9 +7,9 @@ from retrieve import retrieve
 from tracing import tracer
 
 ANSWER_PROMPT = """You answer questions about recent tech news and social media posts.
-Use only the numbered sources below. Cite the sources you use as [1], [2] right after the claim.
+Use only the numbered sources below. Cite the sources you use as [1], [2], etc. right after the claim.
 If the sources do not contain the answer, say so plainly instead of guessing.
-Keep the answer short and direct. Write plain text, no headings."""
+Write plain text, no headings."""
 
 template = ChatPromptTemplate([
     ("system", ANSWER_PROMPT),
