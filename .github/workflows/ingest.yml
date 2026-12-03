@@ -37,4 +37,5 @@ jobs:
         env:
           # Stored under Settings > Secrets and variables > Actions; GitHub hides it in the logs
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: uv run python ingest.py
