@@ -4,7 +4,7 @@ name: Daily ingest
 
 on:
   schedule:
-    - cron: "59 14 * * *"   # every day at 09:30 UTC (about 4:30 or 5:30 a.m. Eastern)
+    - cron: "34 15 * * *"   # every day at 09:30 UTC (about 4:30 or 5:30 a.m. Eastern)
       timezone: 'America/New_York'
   workflow_dispatch:        # adds a "Run workflow" button on the Actions tab for manual runs
 
