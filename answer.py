@@ -32,6 +32,20 @@ def answer(question, k=5, mode="dense", rerank=False):
         return {"answer": response.content.strip(), "sources": hits}
 
 
+def answer_stream(question, k=5, mode="dense"):
+    # Same as answer(), but the text arrives piece by piece so a UI can show it as it is written.
+    # Retrieval finishes first; returns the retrieved chunks and a generator of answer text.
+    hits = retrieve(question, k, mode)
+    chain = template | llm
+
+    def pieces():
+        for chunk in chain.stream({"context": format_context(hits), "question": question}):
+            if chunk.content:
+                yield chunk.content
+
+    return hits, pieces()
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     result = answer(" ".join(sys.argv[1:]) or input("Question: "))

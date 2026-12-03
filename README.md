@@ -16,15 +16,20 @@ Earlier results (TechCrunch only, 5 articles): local Ollama `llama3.1` took 4 mi
 
 ## Roadmap: RAG
 
+Done:
 1. Ingest posts into Supabase (pgvector), chunked and embedded locally with `bge-small`
 2. Dense retrieval and cited answers, with an eval set (recall@k, MRR, faithfulness)
 3. Hybrid search: Postgres full-text plus vectors, merged with reciprocal rank fusion
-4. Reranking with a cross-encoder
-5. Query rewriting
-6. Streamlit UI
+4. Reranking with a cross-encoder (built, off by default: no quality gain and about 20x slower)
+6. Streamlit UI (`app.py`)
+
+Next, in this order:
 7. Daily ingestion with GitHub Actions, and more sources (Reddit, Bluesky, YouTube comments)
+5. Query rewriting, including date filters from questions like "this week"
 8. Multi-agent actions on answers (drafts, briefings, comparisons)
 9. Metrics and results for every phase
+
+Results for each phase are in [evals/RESULTS.md](evals/RESULTS.md).
 
 ## Parked
 
@@ -47,6 +52,23 @@ GROQ_API_KEY=your-groq-key
 Get a key from the [Groq console](https://console.groq.com/keys).
 
 ## Usage
+
+Ask questions in the web app (needs `DATABASE_URL` and `GROQ_API_KEY` in `.env`):
+
+```bash
+uv run streamlit run app.py
+```
+
+Other entry points:
+
+```bash
+uv run python ingest.py                          # fetch and store today's posts
+uv run python -m dataload.backfill --days 5      # load recent history
+uv run python answer.py "your question"          # answer from the command line
+uv run python -m evals.run_eval --label test --mode hybrid   # score retrieval on the eval set
+```
+
+The old topic-digest report:
 
 ```bash
 ./run.sh
