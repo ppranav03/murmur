@@ -4,6 +4,7 @@ from langchain_core.prompts import ChatPromptTemplate
 
 from llm import llm
 from retrieve import retrieve
+from sources.bluesky import PRESS_ACCOUNTS
 from tracing import tracer
 
 ANSWER_PROMPT = """You answer questions about recent tech news and social media posts.
@@ -17,9 +18,40 @@ template = ChatPromptTemplate([
 ])
 
 
-def format_context(hits):
+# Answer style for the app: what news outlets report, then how the community reacts.
+SPLIT_PROMPT = """You answer questions about recent tech news and social media posts.
+Use only the numbered sources below. Each source is marked press (news outlets) or people
+(community posts and comments). Cite the sources you use as [1], [2] right after the claim.
+Answer in two short parts:
+**Press:** what news outlets report, citing only press sources.
+**People:** how the community is reacting, citing only people sources.
+If one part has no relevant sources, say so in one sentence for that part.
+If the sources do not answer the question at all, say so plainly instead of writing the two parts.
+Write plain text apart from those two bold labels, no headings."""
+
+split_template = ChatPromptTemplate([
+    ("system", SPLIT_PROMPT),
+    ("user", "Sources:\n\n{context}\n\nQuestion: {question}"),
+])
+
+
+PRESS_SOURCES = {"techcrunch", "theverge"}  # news sites; Hacker News and Lobsters are community discussion
+
+
+def voice(hit):
+    # "press" for news outlets, "people" for community posts and comments
+    if hit["source"] in PRESS_SOURCES:
+        return "press"
+    if hit["source"] == "bluesky":
+        handle = hit["url"].split("/")[4]  # https://bsky.app/profile/<handle>/post/<id>
+        return "press" if handle in PRESS_ACCOUNTS else "people"
+    return "people"  # Hacker News and Lobsters: the text is the discussion's top comments
+
+
+def format_context(hits, with_voice=False):
     return "\n\n".join(
-        f"[{i}] {h['source']} | {h['title']} | {h['published_at']:%Y-%m-%d} | {h['url']}\n{h['content']}"
+        f"[{i}] {h['source']}{' (' + voice(h) + ')' if with_voice else ''} | {h['title']} | "
+        f"{h['published_at']:%Y-%m-%d} | {h['url']}\n{h['content']}"
         for i, h in enumerate(hits, start=1)
     )
 
@@ -32,14 +64,16 @@ def answer(question, k=5, mode="dense", rerank=False):
         return {"answer": response.content.strip(), "sources": hits}
 
 
-def answer_stream(question, k=5, mode="dense"):
+def answer_stream(question, k=5, mode="dense", split=False):
     # Same as answer(), but the text arrives piece by piece so a UI can show it as it is written.
     # Retrieval finishes first; returns the retrieved chunks and a generator of answer text.
+    # split=True answers in two parts, press then people (see SPLIT_PROMPT).
     hits = retrieve(question, k, mode)
-    chain = template | llm
+    chain = (split_template if split else template) | llm
+    context = format_context(hits, with_voice=split)
 
     def pieces():
-        for chunk in chain.stream({"context": format_context(hits), "question": question}):
+        for chunk in chain.stream({"context": context, "question": question}):
             if chunk.content:
                 yield chunk.content
 

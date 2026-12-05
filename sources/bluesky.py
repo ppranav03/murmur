@@ -25,7 +25,10 @@ ACCOUNTS = [
     "caseynewton.bsky.social",
     "github.com",
 ]
-MIN_LIKES = 20      # skips low-signal posts
+# Accounts that speak for a publication or company. Everyone else counts as "people" in the app's
+# press-vs-people answers.
+PRESS_ACCOUNTS = {"arstechnica.com", "wired.com", "theverge.com", "404media.co", "github.com"}
+MIN_LIKES = 20     # skips low-signal posts
 MAX_PAGES = 10      # safety stop: at most 10 x 100 posts per account in one fetch
 MAX_POSTS = 5       # for the old topic report (get_posts)
 
@@ -49,7 +52,7 @@ def _fix_text(text):
 def _to_post(post):
     # Turn one Bluesky post into our {title, url, text, published_at} shape, or None if it has no text.
     author = post["author"]
-    text = post["record"].get("text", "").strip()
+    text = post["record"].get("text", "").replace("﻿", "").strip()  # drop an invisible marker some apps add
     # A shared link shows as a card with the article's title and summary; keep it, it is often the news.
     card = (post.get("embed") or {}).get("external")
     if not text and not card:

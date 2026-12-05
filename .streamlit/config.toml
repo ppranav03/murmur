@@ -1,0 +1,7 @@
+# Look of the Streamlit app. Follows the viewer's light/dark setting; these apply to both.
+[theme]
+primaryColor = "#4F46E5"      # indigo accent for buttons, links and toggles
+font = "sans-serif"
+headingFont = "serif"         # newspaper-style headings
+headingFontWeights = 700
+baseRadius = "0.75rem"        # rounded cards and inputs
