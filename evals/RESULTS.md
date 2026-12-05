@@ -251,7 +251,43 @@ at the chosen value. Still missed at 0.2: `t14` (a vague question), and three ti
 | Dense | 0.93 | 0.80 | 0.86 | 0.90 | 0.55 s / 0.59 s |
 | Hybrid, all words (original) | 0.94 | 0.81 | 0.87 | 0.91 | 0.56 s / 0.70 s |
 | **Hybrid, common words ignored (`max_df` 0.2)** | **0.95** | **0.83** | **0.89** | **0.92** | 0.58 s / 0.63 s |
+| _Change, original hybrid -> `max_df` 0.2_ | _+1.2%_ | _+3.0%_ | _+2.4%_ | _+1.3%_ | _+3.8% / -10.6% (noise)_ |
 | Dense + rerank (v1 set only; not yet run on v2) | | | | | about 11 s |
+
+**`max_df` 0.2 is the current default** (`retrieve()` and the app use hybrid search with it). Percent changes are computed from the unrounded scores in
+`v2-hybrid-df1.0.json` and `v2-hybrid-df0.2.json`, so they can differ slightly from the rounded table values. The latency change is noise, not an effect:
+two runs of the identical original hybrid search (`v2-hybrid` and `v2-hybrid-df1.0`) measured p50 0.58 s vs 0.56 s and p95 0.76 s vs 0.70 s.
+
+## Phase 7: more sources (corpus v3)
+
+On 2026-12-05 three sources were added (Bluesky on 2026-12-03, The Verge and Lobsters on 2026-12-05), and a 5-day backfill was run.
+Same eval set (v2, 87 scored questions), same method (hybrid, `max_df` 0.2), retrieval only. File: `evals/results/v3-corpus-hybrid.json`.
+
+| Source | Posts | Chunks | Share of chunks |
+|---|---|---|---|
+| Bluesky | 561 | 561 | 32% |
+| TechCrunch | 177 | 518 | 30% |
+| Hacker News | 399 | 485 | 28% |
+| The Verge | 10 | 96 | 6% |
+| Lobsters | 72 | 87 | 5% |
+| **Total** | **1,219** | **1,747** | table size 12 MB |
+
+| Corpus | hit@5 | recall@5 | recall@10 | MRR | topical recall@5 | Retrieval p50 / p95 |
+|---|---|---|---|---|---|---|
+| v2: 289 posts, TechCrunch + HN | 0.95 | 0.83 | 0.89 | 0.92 | 0.62 | 0.58 s / 0.63 s |
+| v3: 1,219 posts, 5 sources | 0.93 | 0.76 | 0.81 | 0.82 | 0.49 | 0.86 s / 0.96 s |
+
+Recall@5 fell on 16 questions and rose on none. Looking at what took the top 5 slots on those 16 questions (80 slots: 30 expected posts,
+17 Bluesky, 22 TechCrunch, 8 HN, 2 Lobsters, 1 Verge), most of the drop is not worse search:
+- **Relevant but unlabelled posts.** The expected lists were written for the old corpus, so new posts on the same story count as misses:
+  WIRED and Nathan Lambert on Ergo (`k02`), The Verge on Allstate (`p02`), Lobsters on Lean (`t12`), 404 Media on ICE (`t11`), and new funding
+  rounds such as Baseten and Cognition (`t24`).
+- **The same article fills several slots.** `k02`, `p02` and `t25` each return three chunks of one TechCrunch article, which leaves fewer slots for other posts.
+- **Real misses:** `s05` ("Who was found dead in Bhopal?") lost a slot to short Bluesky posts containing "found"; `d08` (a date question) needs Phase 5 date handling.
+- **Latency rose** from 0.58 s to 0.86 s p50, as the word-search step counts how many chunks contain each question word, which grows with the table.
+
+So these numbers understate quality on the new corpus. To measure it properly: return at most one chunk per post, then refresh the
+expected lists for the larger corpus.
 
 ## Phase 5: query rewriting
 
