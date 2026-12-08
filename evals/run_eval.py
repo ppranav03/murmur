@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from answer import answer, format_context
 from llm import llm
+from query import search_plan
 from retrieve import retrieve
 
 HERE = Path(__file__).parent
@@ -93,16 +94,19 @@ def mean(values):
     return sum(values) / len(values) if values else 0.0
 
 
-def run_question(item, with_answers, mode, rerank, max_df):
+def run_question(item, with_answers, mode, rerank, max_df, rewrite):
     row = {"id": item["id"], "type": item["type"], "question": item["question"]}
     t = time.perf_counter()
-    hits = retrieve(item["question"], k=10, mode=mode, rerank=rerank, max_df=max_df)
+    # rewrite: the planner's Groq call is timed as part of retrieval, so the latency comparison is fair
+    plan = search_plan(item["question"]) if rewrite else None
+    hits = retrieve(item["question"], k=10, mode=mode, rerank=rerank, max_df=max_df, plan=plan)
     row["retrieve_s"] = time.perf_counter() - t
+    row["plan"] = plan.model_dump(mode="json") if plan else None
     if item["expected"]:
         row.update(retrieval_scores(hits, item["expected"]))
     if with_answers:
         t = time.perf_counter()
-        result = with_retries(lambda: answer(item["question"], k=K, mode=mode, rerank=rerank))  # uses the default max_df
+        result = with_retries(lambda: answer(item["question"], k=K, mode=mode, rerank=rerank, plan=plan))  # uses the default max_df
         row["answer_s"] = time.perf_counter() - t
         row["answer"] = result["answer"]
         row.update({f"judge_{k}": v for k, v in judge_answer(item["question"], result).items()})
@@ -170,13 +174,15 @@ def main():
     parser.add_argument("--rerank", action="store_true", help="rerank 30 candidates with a cross-encoder")
     parser.add_argument("--max-df", type=float, default=0.2,
                         help="hybrid only: ignore words found in more than this share of chunks (1.0 = keep all)")
+    parser.add_argument("--rewrite", action="store_true",
+                        help="rewrite each question into a search and date range first (uses Groq, one call per question)")
     args = parser.parse_args()
 
     items = json.loads((HERE / "eval_set.json").read_text(encoding="utf-8"))
     check_labels(items)
     rows = []
     for item in items:
-        rows.append(run_question(item, args.answers, args.mode, args.rerank, args.max_df))
+        rows.append(run_question(item, args.answers, args.mode, args.rerank, args.max_df, args.rewrite))
         print(f"{item['id']} done", end="\r", flush=True)
 
     summary = summarize(rows, args.answers)
@@ -185,7 +191,7 @@ def main():
     out = HERE / "results" / f"{args.label}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(
-        {"label": args.label, "mode": args.mode, "rerank": args.rerank, "max_df": args.max_df,
+        {"label": args.label, "mode": args.mode, "rerank": args.rerank, "max_df": args.max_df, "rewrite": args.rewrite,
          "date": datetime.now().isoformat(timespec="seconds"),
          "summary": summary, "rows": rows},
         indent=2, ensure_ascii=False), encoding="utf-8")
