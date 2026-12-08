@@ -360,3 +360,37 @@ source rather than predict. The latency drop is from the longer pause, not the p
 
 Cost note: one briefing is about 6k tokens for the writer plus the same again for the judge, so the free tier allows roughly 15 judged
 briefings a day, or about 30 unjudged ones in the app.
+
+## Trends web
+
+A "Trends web" view in the app draws recent posts as a spider web (`trends.py`, `streamlit_app.py`). Each post is a dot sized by
+points or likes. A line joins two posts when their embeddings have cosine similarity of at least `MIN_SIM`, and clusters of joined posts
+are labelled with their most-engaged title. No model call is made, so it costs no Groq tokens.
+
+**Choosing the line threshold.** Compared on the real corpus (120 posts from the last 72 hours):
+
+| MIN_SIM | lines | clusters with 3+ posts | reading |
+|---|---|---|---|
+| 0.65 | 247 | 9 | many weak links, clusters merge |
+| **0.70** | **165** | **8** | **clusters read as real stories (chosen)** |
+| 0.75 | 65 | 9 | tight, some clusters split |
+| 0.80 | 29 | 6 | mostly single pairs |
+
+**Window.** The last 24 hours had only 18 posts on the first run, too few for a useful web, so the 24-hour window falls back to 72 hours
+below 30 posts. The window selector offers 24 h, 3 days and 7 days (capped at 120 dots, most-engaged first).
+
+**Speed.** `uv run python trends.py` on the 72-hour window: loading the posts took about 0.9 s and building the web about 0.03 s (120 posts,
+165 lines). In AppTest the Trends view took 1.2 s on the first run and 0.06 s from `st.cache_data` (cached per window and ingest time).
+Clicking a dot (point selection) is not covered by AppTest and was not checked in a browser at the time of writing.
+
+**Showing every source.** The first version kept the 120 most-engaged posts overall. Only Hacker News and Bluesky have a points or likes
+number, so the cap dropped all the news posts: the web showed two sources. It now keeps the top 30 posts of each source, and Lobsters
+(points) is read too. Measured on the same corpus:
+
+| Window | Before: sources shown | After: sources shown (dots) | Clusters (3+ posts) with 2+ sources |
+|---|---|---|---|
+| 24 h | Bluesky 66, Hacker News 54 (2) | all five: Bluesky 30, Hacker News 30, Lobsters 12, The Verge 10, TechCrunch 23 (105) | 5 of 8 -> 9 of 10 |
+| 72 h | same as 24 h | same as 24 h | 5 of 8 -> 9 of 10 |
+| 7 days | Bluesky 31, Hacker News 89 (120) | all five, capped at 30 each (140) | not measured |
+
+Build time after the change: 0.03-0.05 s. Loading the posts: about 1.1 s (was 0.9 s).

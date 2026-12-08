@@ -5,6 +5,7 @@ __pycache__
 wav_files/
 logs/
 langgraph-logs/
+deprecated/
 
 .env
 .streamlit/secrets.toml

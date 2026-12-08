@@ -29,6 +29,7 @@ Done:
 7. Daily ingestion with GitHub Actions, and more sources (Bluesky, The Verge, Lobsters; Reddit deferred)
 5. Date-range search for questions that mention a time ("last week", "Dec 1"), and caching of searches in the app
 8. Briefing agent: "Brief me on X" (see below)
+10. Trends web: recent posts drawn as a spider web of clusters (`trends.py`, its own page in the app)
 
 Next:
 - A grader loop in the briefing agent (re-search sub-questions with weak sources), which would make it agentic RAG
@@ -57,7 +58,7 @@ Results for each phase are in [evals/RESULTS.md](evals/RESULTS.md).
 
 ## Parked
 
-The earlier multi-user digest idea (signup, email, static site) and the Telegram sender (`telegram_sender.py`) and Kokoro audio (`audio_generator.py`) are not part of the current work.
+The earlier multi-user digest idea (signup, email, static site) and the Telegram sender (`deprecated/telegram_sender.py`) and Kokoro audio (`deprecated/audio_generator.py`) are not part of the current work and live in `deprecated/`.
 
 ## Setup
 
@@ -110,9 +111,12 @@ Change the topic with `TOPIC` at the top of [script.py](script.py).
 
 ## Project layout
 
-- [streamlit_app.py](streamlit_app.py): the Streamlit app (answers, briefings, trending, caching)
+- [streamlit_app.py](streamlit_app.py): the Streamlit entry point; sets up the top navigation (Chat, Trends web)
+- [chat.py](chat.py): the chat page (answers, briefings, trending, caching)
+- [trends_page.py](trends_page.py): the Trends web page (wide, zoomable chart of recent posts)
 - [retrieve.py](retrieve.py), [query.py](query.py), [answer.py](answer.py): search, date-range planning, cited answers
 - [briefing.py](briefing.py): the LangGraph briefing agent
+- [trends.py](trends.py): the trends web (posts as dots, links between related posts, clusters named by their top post)
 - [evals/](evals): eval sets, eval scripts and [RESULTS.md](evals/RESULTS.md)
 - [script.py](script.py): runs all sources for a topic and prints the report
 - [sources/](sources): one module per source, plus shared retry, tracing and result handling in `base.py`
