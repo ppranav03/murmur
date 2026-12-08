@@ -1,3 +1,5 @@
+import threading
+
 from sentence_transformers import SentenceTransformer
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"  # 384 dimensions, matches schema.sql
@@ -5,13 +7,16 @@ MODEL_NAME = "BAAI/bge-small-en-v1.5"  # 384 dimensions, matches schema.sql
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 _model = None
+_lock = threading.Lock()  # the briefing agent searches from several threads at once
 
 
 def _get_model():
-    # Loaded on first use: it takes a few seconds and scripts that don't embed shouldn't pay for it
+    # Loaded on first use: it takes a few seconds and scripts that don't embed shouldn't pay for it.
+    # The lock makes sure two threads arriving together load it only once.
     global _model
-    if _model is None:
-        _model = SentenceTransformer(MODEL_NAME)
+    with _lock:
+        if _model is None:
+            _model = SentenceTransformer(MODEL_NAME)
     return _model
 
 

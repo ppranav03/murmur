@@ -1,0 +1,12 @@
+[
+  {"id": "b01", "topic": "Nvidia's CEO Jensen Huang"},
+  {"id": "b02", "topic": "Character.AI and its users' data"},
+  {"id": "b03", "topic": "Anthropic's cryptanalysis result"},
+  {"id": "b04", "topic": "SpaceX and computing in space"},
+  {"id": "b05", "topic": "AI coding agents"},
+  {"id": "b06", "topic": "Nvidia chips being smuggled to China"},
+  {"id": "b07", "topic": "OpenAI's usage limits"},
+  {"id": "b08", "topic": "Recent data breaches and cyberattacks"},
+  {"id": "b09", "topic": "Meta's new products"},
+  {"id": "b10", "topic": "Tech news from December 1"}
+]

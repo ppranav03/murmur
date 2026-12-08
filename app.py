@@ -19,6 +19,7 @@ except Exception:
 from answer import answer_stream, voice  # noqa: E402  (must come after the environment is set)
 from query import SearchPlan, search_plan  # noqa: E402
 from retrieve import retrieve  # noqa: E402
+from briefing import clean_citations, stream_briefing  # noqa: E402
 
 st.set_page_config(page_title="Murmur", page_icon=":material/graphic_eq:", layout="centered")
 
@@ -134,6 +135,17 @@ def data_version():
 def ask(question):
     # Buttons call this; the question is answered on the rerun that follows the click
     st.session_state.pending = question
+    st.session_state.pending_kind = "ask"
+
+
+def brief(topic):
+    # The "Brief me" buttons call this; the briefing is made on the rerun that follows the click
+    st.session_state.pending = topic
+    st.session_state.pending_kind = "brief"
+
+
+# Typing "Brief me on X" (or "brief me about X") asks for a briefing instead of an answer
+BRIEF_PREFIX = re.compile(r"^\s*brief me (?:on|about)\b\s*:?\s*", re.IGNORECASE)
 
 
 def short(text, n=90):
@@ -169,7 +181,8 @@ def render_welcome():
     st.markdown(f"#### {greeting()}! What would you like to know?")
     st.caption(":material/travel_explore: Searches recent posts from five sources  ·  "
                ":material/format_quote: Answers with numbered citations  ·  "
-               ":material/balance: Shows what the press reports and how people react")
+               ":material/balance: Shows what the press reports and how people react  ·  "
+               ":material/summarize: Type \"Brief me on ...\" for a full briefing")
     cols = st.columns(len(TOPICS))
     for col, (label, icon, question) in zip(cols, TOPICS):
         col.button(label, icon=icon, key=f"topic-{label}", on_click=ask, args=(question,), width="stretch")
@@ -187,24 +200,27 @@ def render_trending():
             st.button(example, key=f"example-{i}", icon=":material/chat_bubble:", on_click=ask, args=(example,))
         return
     st.markdown("##### :material/local_fire_department: Trending today")
-    st.caption("The most-discussed posts from the last day. Click one to ask about it.")
+    st.caption("The most-discussed posts from the last day. Ask about one, or get a full briefing.")
     cols = st.columns(2)
     for i, item in enumerate(items):
         unit = ":material/arrow_upward: {:,} points" if item["source"] == "hackernews" else ":material/favorite: {:,} likes"
         with cols[i % 2].container(border=True):
             st.markdown(f"{source_badge(item['source'])} :gray[{unit.format(item['engagement'])}]")
             st.markdown(f"**{short(item['label'])}**")
-            st.button("Ask about this", key=f"trend-{i}", icon=":material/arrow_forward:", type="tertiary",
-                      on_click=ask, args=(f'What is the story behind "{item["label"]}"?',))
+            left, right = st.columns(2)
+            left.button("Ask", key=f"trend-{i}", icon=":material/arrow_forward:", type="tertiary",
+                        on_click=ask, args=(f'What is the story behind "{item["label"]}"?',))
+            right.button("Brief me", key=f"trend-brief-{i}", icon=":material/summarize:", type="tertiary",
+                         on_click=brief, args=(item["label"],))
 
 
 def render_sources(hits, msg_index, show_pipeline, timings=None):
     with st.expander(f"Sources ({len(hits)})", icon=":material/library_books:"):
         for i, h in enumerate(hits, start=1):
             with st.container(border=True):
-                date = h["published_at"].strftime("%b %d") if h["published_at"] else ""
+                day = h["published_at"].strftime("%b %d") if h["published_at"] else ""
                 st.markdown(f"**[{i}] [{h['title']}]({h['url']})**")
-                st.markdown(f"{source_badges(h['source'], voice(h))} :gray[:material/calendar_today: {date}]")
+                st.markdown(f"{source_badges(h['source'], voice(h))} :gray[:material/calendar_today: {day}]")
                 st.caption(short(h["content"], 240))
                 st.button("Dig deeper", key=f"dig-{msg_index}-{i}", icon=":material/search:", type="tertiary",
                           on_click=ask, args=(f'What else is known about "{short(h["title"], 120)}"?',))
@@ -216,12 +232,90 @@ def render_sources(hits, msg_index, show_pipeline, timings=None):
                 start, end = timings.get("dates", (None, None))
                 if start:
                     st.write(f":material/date_range: Searched posts from {start:%b %d} to {(end or date.today()):%b %d}")
+                if timings.get("sub_questions"):
+                    st.write(":material/account_tree: The planner's sub-questions, each searched by its own researcher:")
+                    st.markdown("\n".join(f"- {q}" for q in timings["sub_questions"]))
             # score is cosine similarity in dense mode and a rank-fusion score in hybrid mode.
             # dense_rank / lexical_rank show which search found the chunk (blank = not found by it).
             st.dataframe(pd.DataFrame([{
                 "#": i, "source": h["source"], "title": h["title"][:60], "score": round(h["score"], 4),
                 "dense_rank": h.get("dense_rank"), "lexical_rank": h.get("lexical_rank"),
             } for i, h in enumerate(hits, start=1)]), hide_index=True)
+
+
+def render_actions(message, index):
+    # Buttons under an assistant message: a briefing can be downloaded, an answer can become a briefing
+    if message.get("kind") == "brief":
+        st.download_button("Download briefing", message["content"], file_name="murmur-briefing.md",
+                           mime="text/markdown", icon=":material/download:", type="tertiary", key=f"download-{index}")
+    elif message.get("question"):
+        st.button("Brief me on this", key=f"brief-{index}", icon=":material/summarize:", type="tertiary",
+                  on_click=brief, args=(message["question"],))
+
+
+# --- briefings (the agent in briefing.py) -----------------------------------------------------
+@st.cache_resource
+def briefing_store():
+    # Finished briefings, shared by every visitor: (topic, data_version) -> result. A briefing is shown
+    # while it is written, which st.cache_data can't replay, so finished ones are kept in this dict instead.
+    return {}
+
+
+def make_briefing(topic):
+    # Shows each agent's progress, then the briefing as it is written. Returns the message to keep in history.
+    store = briefing_store()
+    key = (topic.strip().lower(), data_version())
+    if key in store:
+        result = store[key]
+        st.markdown(result["text"])
+        timings = {**result["timings"], "cached": True}
+    else:
+        t = time.perf_counter()
+        events = stream_briefing(topic)
+        questions, sources, date_plan, first, done = [], [], None, None, 0
+        with st.status("Planning the briefing...", expanded=True) as status:
+            for kind, name, update in events:
+                if kind == "text":  # the writer has started: show the briefing itself from here
+                    first = name
+                    break
+                if name == "planner":
+                    questions, date_plan = update["sub_questions"], update["date_plan"]
+                    status.update(label=f"Researching {len(questions)} questions at once...")
+                    for q in questions:
+                        st.write(f":material/search: {q}")
+                elif name == "researcher":
+                    done += 1
+                    status.update(label=f"Researched {done} of {len(questions)} questions...")
+                elif name == "collect":
+                    sources = update["sources"]
+                    status.update(label=f"Writing the briefing from {len(sources)} sources...")
+            status.update(label=f"Researched {len(questions)} questions, found {len(sources)} sources",
+                          state="complete", expanded=False)
+        search_s = time.perf_counter() - t
+        t = time.perf_counter()
+
+        def pieces():
+            if first:
+                yield first
+            for kind, text_piece, _ in events:  # also lets the graph finish its last step
+                if kind == "text":
+                    yield text_piece
+
+        placeholder = st.empty()
+        with placeholder.container():
+            text = st.write_stream(pieces())
+        text = clean_citations(text)
+        placeholder.markdown(text)  # redraw with any 【3†...】 citations turned into [3]
+        timings = {"search": search_s, "answer": time.perf_counter() - t, "cached": False,
+                   "dates": (date_plan.start, date_plan.end) if date_plan else (None, None),
+                   "sub_questions": questions}
+        result = {"text": text, "sources": sources, "timings": timings}
+        if text:
+            store[key] = result
+            if len(store) > 100:
+                store.pop(next(iter(store)))  # forget the oldest briefing
+    return {"role": "assistant", "content": result["text"], "hits": result["sources"],
+            "timings": timings, "kind": "brief"}
 
 
 # --- sidebar -------------------------------------------------------------------------------
@@ -264,12 +358,39 @@ for index, message in enumerate(st.session_state.history):
         st.markdown(message["content"])
         if message.get("hits"):
             render_sources(message["hits"], index, show_pipeline, message.get("timings"))
+        if message["role"] == "assistant":
+            render_actions(message, index)
 
-question = st.chat_input("Ask me anything about this week in tech...") or st.session_state.pop("pending", None)
+typed = st.chat_input("Ask me anything, or type \"Brief me on ...\"")
+if typed:
+    question, kind = typed, "ask"
+    if BRIEF_PREFIX.match(typed):
+        question, kind = BRIEF_PREFIX.sub("", typed) or typed, "brief"
+else:  # a button was clicked
+    question, kind = st.session_state.pop("pending", None), st.session_state.pop("pending_kind", "ask")
 if not st.session_state.history and not question:
     render_welcome()
 
-if question:
+if question and kind == "brief":
+    shown = f"Brief me on: {question}"
+    st.session_state.history.append({"role": "user", "content": shown})
+    with st.chat_message("user", avatar=AVATARS["user"]):
+        st.markdown(shown)
+    with st.chat_message("assistant", avatar=AVATARS["assistant"]):
+        try:
+            index = len(st.session_state.history)  # the position this message will have
+            message = make_briefing(question)
+            render_sources(message["hits"], index, show_pipeline, message["timings"])
+            render_actions(message, index)
+            st.session_state.history.append(message)
+        except Exception as e:
+            if "429" in str(e) or "rate limit" in str(e).lower():
+                st.warning("I'm getting a lot of requests right now (free-tier limit). "
+                           "Give me a minute and try again.", icon=":material/hourglass_top:")
+            else:
+                st.error(f"Sorry, the briefing failed ({type(e).__name__}). Please try again.",
+                         icon=":material/error:")
+elif question:
     st.session_state.history.append({"role": "user", "content": question})
     with st.chat_message("user", avatar=AVATARS["user"]):
         st.markdown(question)
@@ -290,9 +411,10 @@ if question:
             text = st.write_stream(pieces)
             timings = {"search": search_s, "answer": time.perf_counter() - t,
                        "cached": not st.session_state.search_ran, "dates": (start, end)}
+            message = {"role": "assistant", "content": text, "hits": hits, "timings": timings, "question": question}
             render_sources(hits, len(st.session_state.history), show_pipeline, timings)
-            st.session_state.history.append(
-                {"role": "assistant", "content": text, "hits": hits, "timings": timings})
+            render_actions(message, len(st.session_state.history))
+            st.session_state.history.append(message)
         except Exception as e:
             # Groq's free tier allows only a few requests a minute (HTTP 429)
             if "429" in str(e) or "rate limit" in str(e).lower():

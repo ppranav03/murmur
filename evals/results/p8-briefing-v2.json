@@ -1,0 +1,197 @@
+{
+  "label": "p8-briefing-v2",
+  "date": "2026-12-07T22:06:03",
+  "summary": {
+    "topics": 10,
+    "failures": 5,
+    "faithful": 0.6,
+    "unsupported_per_briefing": 0.4,
+    "sources": 8.8,
+    "people_share": 0.18661616161616162,
+    "sources_cited": 0.6817171717171717,
+    "sections_cited": 0.8400000000000001,
+    "bad_citations": 0,
+    "model_calls": 2.0,
+    "seconds_p50": 7.351562099996954,
+    "seconds_p95": 7.372622399998363,
+    "planner_s_p50": 1.050457599980291,
+    "research_s_p50": 1.0341117999923881,
+    "writer_s_p50": 2.9787188999762293
+  },
+  "rows": [
+    {
+      "id": "b01",
+      "topic": "Nvidia's CEO Jensen Huang",
+      "status": "ok",
+      "seconds": 4.899128799996106,
+      "planner_s": 0.7609712000121363,
+      "research_s": 1.6491713000286836,
+      "writer_s": 2.4803477999812458,
+      "model_calls": 2,
+      "sub_questions": [
+        "What recent news or events involve Nvidia's CEO Jensen Huang?",
+        "Who are the key partners or companies mentioned alongside Nvidia's CEO Jensen Huang in recent announcements?",
+        "How have investors and the tech community reacted to Nvidia's CEO Jensen Huang's latest statements or product launches?",
+        "What future plans or upcoming initiatives has Nvidia's CEO Jensen Huang announced for the company?"
+      ],
+      "dates": null,
+      "sources": 6,
+      "press": 6,
+      "people": 0,
+      "sources_cited": 0.8333333333333334,
+      "bad_citations": 0,
+      "sections": 5,
+      "sections_cited": 0.8,
+      "briefing": "### Jensen Huang’s Turbulent Week at Nvidia  \nNvidia’s founder‑CEO Jensen Huang has been back in the spotlight, first for a dramatic reinstatement and then for a marathon congressional hearing on chip export violations. The fallout has sparked sharp reactions from investors, analysts, and fellow tech leaders.\n\n#### Recent news or events  \n- Huang was reinstated as Nvidia’s CEO after a brief ouster, a move celebrated by several tech CEOs [3].  \n- He opened his return with an all‑hands meeting that covered remorse, therapy, and the company’s code of conduct [4].  \n- Over the next days he testified for nearly 12 hours before the House Foreign Affairs Committee and later before the Senate Banking Committee, fielding questions about alleged chip diversion to China [1][5][6].\n\n#### Key partners or companies mentioned  \n- **Megaspeed**, a Singapore‑based “neocloud” firm linked to the alleged Chinese spy Alice Huang, was repeatedly cited in Huang’s testimony about chip sales [1][5].  \n- **Colette Kress**, Nvidia’s CFO, served as interim CEO during Huang’s brief departure and is listed among the five executive officers [4].  \n- Prominent tech leaders such as **Elon Musk**, **Sam Altman**, and **Changpeng Zhao (CZ)** publicly voiced support for Huang’s return [3].  \n\n#### Investor and tech‑community reaction  \n- Investors and analysts expressed concern over Huang’s stance on succession planning, viewing the lack of a formal plan as a risk despite his argument that it would create “unnecessary hierarchy” [4].  \n- The tech community showed a split response: CEOs like Musk and CZ praised the reinstatement on X, while others remained neutral, with Altman simply posting “Jensen!” [3].  \n- No specific product launches were highlighted in the sources, so reactions to new hardware or software were not reported.\n\n#### Future plans or upcoming initiatives  \n- The available sources do not detail any new product roadmaps, strategic initiatives, or timelines announced by Huang beyond his comments on succession planning and internal governance [4].  \n\n#### Press vs people  \n- All cited material comes from press outlets (TechCrunch and WIRED); there are no community‑generated (“people”) posts to compare, so a contrast between news coverage and grassroots reaction cannot be drawn from the provided sources.  \n\n#### Open questions  \n- What concrete steps will Nvidia take to strengthen export‑control compliance after the hearings?  \n- Will Nvidia revise its organizational structure or succession plan in response to investor concerns?  \n- Are there any upcoming product announcements or AI‑chip releases that Huang will unveil later in the year?",
+      "judge_declines": false,
+      "judge_faithful": true,
+      "judge_unsupported": []
+    },
+    {
+      "id": "b02",
+      "topic": "Character.AI and its users' data",
+      "status": "ok",
+      "seconds": 7.351562099996954,
+      "planner_s": 1.087035799981095,
+      "research_s": 3.9668233999982476,
+      "writer_s": 2.28044700002647,
+      "model_calls": 2,
+      "sub_questions": [
+        "What recent incident involving Character.AI and its users' data has been reported?",
+        "Who are the key parties involved in the Character.AI users' data controversy and what actions have they taken?",
+        "How have users and the broader public reacted to the Character.AI users' data issue?",
+        "What announcements or future plans has Character.AI made regarding the handling of users' data?"
+      ],
+      "dates": null,
+      "sources": 10,
+      "press": 10,
+      "people": 0,
+      "sources_cited": 0.3,
+      "bad_citations": 0,
+      "sections": 5,
+      "sections_cited": 0.6,
+      "briefing": "### Character.AI’s Data Auction Controversy  \nCharacter.AI, now in Chapter 11 bankruptcy, is putting the private chats of over 21 million U.S. users up for auction, sparking legal challenges from state attorneys general and backlash over the inclusion of minors’ data. The sale has drawn criticism for potentially violating the company’s own privacy promises.\n\n#### What happened?  \nCharacter.AI announced that it will auction the dataset—including conversation histories, IP addresses, location metadata, and internal risk scores—from more than 21 million U.S. accounts, over 2 million of which belong to minors[1]. The auction is scheduled for December 1, with an anonymous bidder, Smirks and Pangs Acquisition LLC, named as the base bid[2].\n\n#### Who’s involved and what are they doing?  \n- **Character.AI** – filed for Chapter 11 bankruptcy and is proceeding with the data auction, asserting that users’ information will remain protected under its privacy policy[2].  \n- **State attorneys general** – a coalition of 42 AGs, including North Carolina AG Jeff Jackson and California AG Rob Bonta, have filed objections and press releases demanding the sale be stopped, arguing the buyer would not be bound by the company’s privacy policy[1][2][4].  \n- **Smirks and Pangs Acquisition LLC** – the only disclosed anonymous bidder, created in Delaware on November 13, 2026, and selected as the base bid for the auction[2].  \n\n#### Public and user reaction  \nThe provided sources do not contain community posts or comments describing how users or the broader public have reacted to the data‑sale plan.\n\n#### Company announcements / future plans  \nCharacter.AI posted a blog statement saying that, despite the bankruptcy, users’ information would continue to be protected under its existing privacy policy[2]. At the same time, the company is moving forward with the auction of the user‑data trove[1].\n\n#### Press vs people  \nNews outlets focus on the legal battle, the scale of the data being sold, and the involvement of state AGs, while no community‑generated posts are cited in the sources, so a direct comparison of press coverage versus public sentiment cannot be drawn.\n\n#### Open questions  \n- What specific uses will the anonymous buyer intend for the acquired conversation data?  \n- Will any regulatory body impose conditions that bind the buyer to the original privacy policy?  \n- How will the sale affect ongoing lawsuits related to minors’ mental‑health crises linked to Character.AI?",
+      "judge_declines": false,
+      "judge_faithful": true,
+      "judge_unsupported": []
+    },
+    {
+      "id": "b03",
+      "topic": "Anthropic's cryptanalysis result",
+      "status": "ok",
+      "seconds": 5.039544200000819,
+      "planner_s": 1.050457599980291,
+      "research_s": 0.9956549000053201,
+      "writer_s": 2.9787188999762293,
+      "model_calls": 2,
+      "sub_questions": [
+        "What is Anthropic's cryptanalysis result and what does it reveal?",
+        "Who were the researchers or teams involved in Anthropic's cryptanalysis result?",
+        "How did the tech community react to Anthropic's cryptanalysis result?",
+        "What announcements or future plans did Anthropic make following the cryptanalysis result?"
+      ],
+      "dates": null,
+      "sources": 9,
+      "press": 5,
+      "people": 4,
+      "sources_cited": 0.8888888888888888,
+      "bad_citations": 0,
+      "sections": 5,
+      "sections_cited": 1.0,
+      "briefing": "### Anthropic’s Theoretical Cryptanalysis Breakthrough  \nAnthropic released a research result that uncovers weaknesses in certain post‑quantum cryptographic constructions, but it does not compromise the classical encryption schemes (e.g., RSA‑2048) used on the internet today. The finding has sparked intense discussion across news outlets and online communities.  \n\n#### What the result reveals  \nThe paper describes a theoretical, polynomial‑time quantum algorithm that targets the mathematical foundations of some post‑quantum schemes, particularly lattice‑based constructions, rather than breaking widely deployed classical cryptography [2][3][5][7]. Researchers note that the vulnerability lies in the underlying mathematics and has existed for some time, but it was only now demonstrated in practice [7].  \n\n#### Who was involved  \nThe work was produced by Anthropic’s research team and was presented at an invitation‑only MIT CSAIL “Lattice Frontier” workshop on 17 November 2026 [4]. Community posts reference an accompanying summary by Andrew Curran and mention Anthropic’s earlier July blog on using its Claude model for cryptographic analysis [5].  \n\n#### Community reaction  \nHacker News threads erupted with speculation that Anthropic had broken RSA‑2048, criticism of the company’s disclosure practices, and a mix of hype and skepticism [1][5][8]. Commentators described the episode as “panic” and “clout chasing,” while others warned that the result is a far‑off theoretical concern [1][5]. TechCrunch reported broader industry debate, with some calling the panic “fake” and emphasizing the need for accountability [7].  \n\n#### Press vs people  \nNews outlets (WIRED, The Verge, TechCrunch) framed the story as a rumor‑driven overreaction, stressing that the research affects future post‑quantum systems and poses no immediate threat to current encryption [2][3][6][7]. In contrast, community posts on Hacker News and Bluesky amplified sensational claims, questioned Anthropic’s handling of the disclosure, and engaged in speculative discussion about AI‑driven cryptanalysis [1][4][5][8].  \n\n#### Announcements or future plans  \nAnthropic issued a statement saying the discovered weaknesses “are not an immediate threat,” pledged to restrict access to the findings, tighten model security, and cooperate with the U.S. government [7]. The company also expressed support for accelerating the transition to post‑quantum cryptography, which uses different mathematical principles [7].  \n\n#### Open questions  \n- Which specific post‑quantum algorithms or parameter sets are vulnerable according to Anthropic’s result?  \n- When will Anthropic publish detailed methodology or mitigation guidance for the identified weaknesses?  \n- How will the broader cryptographic community validate and respond to the claimed quantum algorithm’s practicality?",
+      "judge_declines": false,
+      "judge_faithful": true,
+      "judge_unsupported": []
+    },
+    {
+      "id": "b04",
+      "topic": "SpaceX and computing in space",
+      "status": "ok",
+      "seconds": 30.14139640002395,
+      "planner_s": 9.093247699987842,
+      "research_s": 0.9236169999931008,
+      "writer_s": 20.116038300009677,
+      "model_calls": 2,
+      "sub_questions": [
+        "What recent developments has SpaceX announced regarding computing hardware or software for its spacecraft?",
+        "Who are the key partners and vendors involved with SpaceX's space computing initiatives?",
+        "How have astronauts, engineers, and the public reacted to SpaceX's new space computing capabilities?",
+        "What future missions or plans has SpaceX outlined for deploying advanced computing systems in orbit?"
+      ],
+      "dates": null,
+      "sources": 8,
+      "press": 7,
+      "people": 1,
+      "sources_cited": 0.75,
+      "bad_citations": 0,
+      "sections": 5,
+      "sections_cited": 0.8,
+      "briefing": "### SpaceX’s Push to Put AI‑Grade Compute in Orbit  \nSpaceX has unveiled a new space‑configured computer system built with Nvidia and announced regulatory clearance for a massive “Starmind” data‑center satellite constellation. The effort aims to deliver petascale AI compute directly from low‑Earth‑orbit platforms.\n\n#### Recent hardware and software announcements  \nSpaceX is co‑designing the Nvidia Kyber Galaxy system, which packs 72 Vera Rubin GPUs and 36 Vera CPUs into a radiation‑hardened, fault‑tolerant chassis for orbital use [1]. The company also plans to launch up to one million “Starmind” data‑center satellites that will host such compute hardware, with a target of deploying half the constellation by 2038 [1][2]. In a related software move, SpaceX’s acquisition of the Cursor coding product led to a renewed agreement that keeps OpenAI models available to developers via SpaceX‑hosted services [3].\n\n#### Key partners and vendors  \nThe primary hardware partner is Nvidia, which supplied the Kyber Galaxy design and its Vera Rubin GPU/CPU line [1]. SpaceX is also collaborating with Tesla on a “Terafab” facility to produce semiconductors for both Tesla vehicles and SpaceX data‑center satellites [6]. On the software side, OpenAI is a partner through the continued access to its models after the Cursor deal [3].\n\n#### Community and professional reaction  \nPublic discussion on Hacker News reflects a mix of skepticism and optimism, with users questioning cooling, orbital debris, and market impact while also acknowledging SpaceX’s track record of overcoming technical odds [7]. No astronaut or engineer statements are provided in the available sources.\n\n#### Future missions and deployment plans  \nSpaceX’s FCC‑approved roadmap gives the company seven years to launch its first operational Starmind satellite and 14 years to field the full one‑million‑satellite constellation [2]. The company envisions the satellites operating at 500–1,002 km altitude, communicating via laser links and integrating with Starlink for global AI service delivery [2][5].\n\n#### Press vs people  \nPress outlets (TechCrunch, The Verge, Ars Technica) focus on the technical specifications, partnership announcements, and regulatory milestones, presenting the initiative as a strategic expansion of space‑based AI compute. Community posts (Hacker News) concentrate on practical concerns—cooling, orbital congestion, and long‑term sustainability—while still noting SpaceX’s ability to solve “insurmountable odds.”\n\n#### Open questions  \n- How will SpaceX implement effective thermal management for high‑power GPUs in the vacuum of space?  \n- What concrete cost‑reduction strategies will make a million‑satellite compute constellation economically viable?  \n- When will the first Starmind satellite with the Kyber Galaxy system become operational, and what performance benchmarks will it achieve?",
+      "judge_declines": false,
+      "judge_faithful": false,
+      "judge_unsupported": [
+        "The effort aims to deliver petascale AI compute directly from low‑Earth‑orbit platforms."
+      ]
+    },
+    {
+      "id": "b05",
+      "topic": "AI coding agents",
+      "status": "ok",
+      "seconds": 7.372622399998363,
+      "planner_s": 0.6904471000016201,
+      "research_s": 1.0341117999923881,
+      "writer_s": 5.627764400007436,
+      "model_calls": 2,
+      "sub_questions": [
+        "What are AI coding agents and what capabilities do they offer for software development?",
+        "Who are the major companies and research groups behind AI coding agents and what products have they released?",
+        "How have developers and the broader tech community reacted to AI coding agents in terms of adoption, criticism, and usage trends?",
+        "What announcements, roadmaps, or upcoming features have been revealed for AI coding agents and their future impact on coding workflows?"
+      ],
+      "dates": null,
+      "sources": 11,
+      "press": 7,
+      "people": 4,
+      "sources_cited": 0.6363636363636364,
+      "bad_citations": 0,
+      "sections": 5,
+      "sections_cited": 1.0,
+      "briefing": "### AI Coding Agents: From Code Generation to Automated Review  \nAI coding agents are specialized AI systems that can write, review, fix, and even approve code changes, streamlining the software development pipeline. Recent launches show they are moving beyond assistance toward autonomous decision‑making in code reviews and workflow automation.  \n\n#### What are AI coding agents and what capabilities do they offer for software development?  \nAI coding agents can generate code, analyze pull‑requests, automatically fix identified issues, and approve changes when they meet predefined policies [1]. They also act as collaborative assistants inside documents, updating text, leaving comments, and making tracked changes directly in files, with a visible cursor to show where the agent is working [5].  \n\n#### Who are the major companies and research groups behind AI coding agents and what products have they released?  \n- **Anthropic** released Claude Ship, a suite of agents that handle code review, automated fixes, and policy‑based approvals [1].  \n- **Amazon Web Services** introduced the “Quick” agents embedded in AI‑native Docs, Sheets, and Slides, enabling agents to edit, comment, and suggest changes in real‑time [5].  \n- Research labs from **OpenAI**, **Meta**, and **Anthropic** are also evaluating agent performance across different harnesses, with models such as GPT‑6 Astra, Claude Fable 5.2, and Meta’s Muse Wonder 1.0 being tested [7].  \n\n#### How have developers and the broader tech community reacted to AI coding agents in terms of adoption, criticism, and usage trends?  \n- A Hacker News discussion highlights that successful AI adoption often requires top‑down organizational mandates and that many teams are already “all‑in” on agent‑driven development, from tab‑completion to full‑code‑review automation [4].  \n- Community members note mixed productivity gains: some report that AI‑generated PRs increase reviewer load and do not always speed up overall development [8].  \n- Another thread points out skepticism about hype, emphasizing that agents excel at certain tasks but remain unreliable for others, leading to concerns about over‑investment and potential layoffs [11].  \n- Industry leaders, such as Sonar’s CEO, stress that while code quantity has exploded, confidence in AI‑produced code remains a critical bottleneck [2].  \n\n#### What announcements, roadmaps, or upcoming features have been revealed for AI coding agents and their future impact on coding workflows?  \n- **Claude Ship** is currently in beta, with early adopters able to test automated PR reviews and policy‑based approvals; Anthropic plans to expand the suite to cover more routine development tasks [1].  \n- **AWS Quick** agents now support personalized context injection, cursor‑based editing, and proactive suggestions based on new information like comments or breaking news, indicating a push toward tighter human‑AI collaboration in document‑centric workflows [5].  \n\n#### Press vs people  \nNews outlets focus on product launches, technical capabilities, and strategic positioning of AI coding agents (e.g., Anthropic’s Claude Ship and AWS Quick) [1][5]. Community posts on Hacker News discuss practical adoption challenges, organizational change, and real‑world productivity impacts, often expressing caution or criticism about over‑reliance on agents [4][8][11].  \n\n#### Open questions  \n- How will AI coding agents handle complex, cross‑module refactoring where policy‑based approval may be insufficient?  \n- What standards or benchmarks will emerge to measure “confidence” in AI‑generated code across different industries?  \n- Will future roadmaps include built‑in mechanisms for continuous human oversight to mitigate the reviewer bottleneck highlighted by developers?",
+      "judge_declines": false,
+      "judge_faithful": false,
+      "judge_unsupported": [
+        "Anthropic plans to expand the suite to cover more routine development tasks"
+      ]
+    },
+    {
+      "id": "b06",
+      "topic": "Nvidia chips being smuggled to China",
+      "status": "failed",
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m5xgyf8cepstc0rth2wh88wm` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199964, Requested 6079. Please try again in 43m30.576s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+      "id": "b07",
+      "topic": "OpenAI's usage limits",
+      "status": "failed",
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m5xgyf8cepstc0rth2wh88wm` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199825, Requested 938. Please try again in 5m29.616s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+      "id": "b08",
+      "topic": "Recent data breaches and cyberattacks",
+      "status": "failed",
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m5xgyf8cepstc0rth2wh88wm` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199684, Requested 1607. Please try again in 9m17.712s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+      "id": "b09",
+      "topic": "Meta's new products",
+      "status": "failed",
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m5xgyf8cepstc0rth2wh88wm` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199521, Requested 1436. Please try again in 6m53.424s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+      "id": "b10",
+      "topic": "Tech news from December 1",
+      "status": "failed",
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m5xgyf8cepstc0rth2wh88wm` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199884, Requested 3789. Please try again in 26m26.735999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}"
+    }
+  ]
+}

@@ -26,12 +26,32 @@ Done:
 3. Hybrid search: Postgres full-text plus vectors, merged with reciprocal rank fusion
 4. Reranking with a cross-encoder (built, off by default: no quality gain and about 20x slower)
 6. Streamlit UI (`app.py`)
+7. Daily ingestion with GitHub Actions, and more sources (Bluesky, The Verge, Lobsters; Reddit deferred)
+5. Date-range search for questions that mention a time ("last week", "Dec 1"), and caching of searches in the app
+8. Briefing agent: "Brief me on X" (see below)
 
-Next, in this order:
-7. Daily ingestion with GitHub Actions, and more sources (Reddit, Bluesky, YouTube comments)
-5. Query rewriting, including date filters from questions like "this week"
-8. Multi-agent actions on answers (drafts, briefings, comparisons)
-9. Metrics and results for every phase
+Next:
+- A grader loop in the briefing agent (re-search sub-questions with weak sources), which would make it agentic RAG
+- 9. Metrics and results for every phase
+
+## Briefing agent
+
+"Brief me on X", typed in the app or clicked under an answer, produces a sectioned briefing with numbered citations.
+It is a multi-step RAG agent built with LangGraph in [briefing.py](briefing.py):
+
+```
+planner -> researcher x 3-4 (in parallel) -> writer
+```
+
+1. **Planner** (1 model call): splits the topic into 3-4 sub-questions and picks a date range if the topic mentions a time.
+2. **Researchers** (no model call): one per sub-question, run in parallel with hybrid search, each keeping the top 5 distinct posts.
+3. **Writer** (1 model call, streamed): merges up to 12 sources and writes a title, summary, one section per sub-question,
+   "Press vs people" and "Open questions", citing [n] after every claim.
+
+The graph's steps are fixed. The model plans the searches, but it doesn't judge the results or decide to search again.
+So this is a plan-and-execute (orchestrator-workers) workflow rather than fully agentic RAG.
+On 5 eval topics, a briefing takes 5-7 s without throttling, makes 2 model calls, and has no citations to missing sources.
+A stricter no-speculation prompt cut unsupported claims per briefing from 1.0 to 0.4. Details are in [evals/RESULTS.md](evals/RESULTS.md).
 
 Results for each phase are in [evals/RESULTS.md](evals/RESULTS.md).
 
@@ -69,7 +89,9 @@ Other entry points:
 uv run python ingest.py                          # fetch and store today's posts
 uv run python -m dataload.backfill --days 5      # load recent history
 uv run python answer.py "your question"          # answer from the command line
+uv run python briefing.py "Nvidia's CEO"         # make a briefing from the command line
 uv run python -m evals.run_eval --label test --mode hybrid   # score retrieval on the eval set
+uv run python -m evals.run_briefing_eval --pause 45          # score briefings (uses about 12k Groq tokens per topic)
 ```
 
 The old topic-digest report:
@@ -88,6 +110,10 @@ Change the topic with `TOPIC` at the top of [script.py](script.py).
 
 ## Project layout
 
+- [app.py](app.py): the Streamlit app (answers, briefings, trending, caching)
+- [retrieve.py](retrieve.py), [query.py](query.py), [answer.py](answer.py): search, date-range planning, cited answers
+- [briefing.py](briefing.py): the LangGraph briefing agent
+- [evals/](evals): eval sets, eval scripts and [RESULTS.md](evals/RESULTS.md)
 - [script.py](script.py): runs all sources for a topic and prints the report
 - [sources/](sources): one module per source, plus shared retry, tracing and result handling in `base.py`
 - [llm.py](llm.py): Groq model setup and `analyze_posts()`

@@ -328,3 +328,35 @@ Percent changes are computed from the unrounded scores in the two files. Other t
 visitors, 24 h expiry). The key includes the newest `ingested_at`, so the cache resets after each daily ingest, and today's date, so
 "last week" is recomputed daily. Measured with AppTest: a repeated question's search took 2.03 s -> 0.05 s, and a repeated date question
 1.63 s -> 0.05 s (the plan call is skipped too). The answer itself is not cached. The eval does not use the cache.
+
+## Phase 8: briefing agent
+
+"Brief me on X" runs a LangGraph agent (`briefing.py`): a **planner** (1 model call) splits the topic into 3-4 sub-questions,
+one **researcher** per sub-question searches in parallel (hybrid search, 20 chunks deduped to the top 5 posts, no model call), and a
+**writer** (1 model call) turns up to 12 numbered sources into a sectioned, cited Markdown briefing. Eval: `evals/run_briefing_eval.py`
+on the 10 topics in `evals/briefing_topics.json`, judged by the same faithfulness judge as the answer eval.
+
+**v1** (`p8-briefing.json`, 10 topics): all 10 finished, 9.1 sources per briefing (people share 0.18), 72% of sources cited, 94% of
+sections cited, 0 bad citations, 2.1 model calls per briefing. Faithful only **0.50**, with 1.1 unsupported claims per briefing. Every
+flagged claim was speculation ("could face penalties", "likely to keep services offline") coming from a "what comes next" sub-question.
+Latency p50 26.7 s was inflated by Groq's tokens-per-minute throttling: the writer took 2.3 s on the first topic and about 25 s after
+that, because the writer and the judge each send the long context.
+
+**Fix:** the planner now asks what has been *announced or planned*, and the writer may not predict; anything uncertain goes under
+Open questions, written as a question. The eval pause went from 10 s to 45 s so timings reflect a single user.
+
+**v2** (`p8-briefing-v2.json`) hit Groq's free-tier **daily** token limit (200k tokens per day) after 5 topics, so b06-b10 failed with
+429 errors. The table compares the same 5 topics (b01-b05) in both runs:
+
+| b01-b05 | faithful | unsupported per briefing | total p50 | writer p50 |
+|---|---|---|---|---|
+| v1 | 3/5 | 1.0 | 29.9 s | 28.0 s |
+| **v2 (stricter prompt)** | **3/5** | **0.4** | **7.4 s** | **3.0 s** |
+| _Change_ | _same_ | _-60%_ | _-75%_ | _-89%_ |
+
+The two remaining flags are milder than v1's: "aims to deliver petascale AI compute" and "plans to expand the suite", which overstate a
+source rather than predict. The latency drop is from the longer pause, not the prompt. Research takes about 1.0 s and planning about
+1.0 s; with no throttling a briefing takes 5-7 s. Topics b06-b10 still need a rerun once the daily quota resets.
+
+Cost note: one briefing is about 6k tokens for the writer plus the same again for the judge, so the free tier allows roughly 15 judged
+briefings a day, or about 30 unjudged ones in the app.
