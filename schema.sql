@@ -55,9 +55,9 @@ create index if not exists documents_published_idx on documents (published_at de
 -- where rank is its place in that search's list (1 = best). A chunk found by both searches
 -- gets both scores added, so it rises to the top. Only ranks are used, not raw scores,
 -- because the two searches score on different scales and can't be compared directly.
--- The function's list of inputs changed (max_df was added), and Postgres treats a different list as a
--- different function, so the old version is removed first to avoid two competing copies.
-drop function if exists hybrid_search(text, vector, int, int, int);
+-- The function's list of inputs changed (max_df, then the date range, were added), and Postgres treats a
+-- different list as a different function, so the old version is removed first to avoid two competing copies.
+drop function if exists hybrid_search(text, vector, int, int, int, double precision);
 
 create or replace function hybrid_search(
     query_text text,                 -- the question, used for the word search
@@ -65,8 +65,10 @@ create or replace function hybrid_search(
     match_count int default 5,       -- how many chunks to return
     candidates int default 30,       -- how many chunks each search contributes before merging
     rrf_k int default 60,            -- 60 is the usual RRF constant; larger flattens the rank differences
-    max_df double precision default 0.2  -- the word search ignores any word found in more than this share of
+    max_df double precision default 0.2, -- the word search ignores any word found in more than this share of
                                          -- chunks (0.2 = 20%). 1.0 keeps every word, the original behaviour.
+    since timestamptz default null,      -- only chunks published at or after this time (null = no start)
+    until timestamptz default null       -- only chunks published before this time (null = no end)
 )
 returns table (
     id bigint, source text, url text, title text, published_at timestamptz,
@@ -78,7 +80,9 @@ language sql stable as $$
         select id, row_number() over (order by dist) as rank
         from (
             select id, embedding <=> query_embedding as dist
-            from documents order by dist limit candidates
+            from documents
+            where (since is null or published_at >= since) and (until is null or published_at < until)
+            order by dist limit candidates
         ) nearest
     ),
     terms as (
@@ -106,6 +110,7 @@ language sql stable as $$
             select d.id, ts_rank_cd(d.fts, q.query) as score
             from documents d, lexical_query q
             where d.fts @@ q.query
+              and (since is null or d.published_at >= since) and (until is null or d.published_at < until)
             order by score desc limit candidates
         ) matched
     ),

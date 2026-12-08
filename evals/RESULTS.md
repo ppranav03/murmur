@@ -289,6 +289,42 @@ Recall@5 fell on 16 questions and rose on none. Looking at what took the top 5 s
 So these numbers understate quality on the new corpus. To measure it properly: return at most one chunk per post, then refresh the
 expected lists for the larger corpus.
 
-## Phase 5: query rewriting
+## Phase 5: query rewriting and date filters
 
-_To fill in._
+Run on 2026-12-07. Retrieval only, hybrid with `max_df` 0.2, 87 scored questions. `query.py` asks the model (Groq `gpt-oss-120b`) for a short
+keyword search and a date range; `hybrid_search()` and the dense query now take an optional `since` / `until`. Retrieval latency includes the
+model call.
+
+**First try: rewrite every question** (`p5-baseline.json` vs `p5-rewrite.json`, run back to back, 1,219+ posts):
+
+| | hit@5 | recall@5 | recall@10 | MRR | time hit@5 / MRR | topical hit@5 / MRR | Retrieval p50 / p95 |
+|---|---|---|---|---|---|---|---|
+| No rewrite | 0.93 | 0.76 | 0.81 | 0.81 | 0.60 / 0.37 | 0.93 / 0.75 | 0.83 s / 0.97 s |
+| Rewrite search text + date range | 0.95 | 0.81 | 0.85 | 0.86 | 1.00 / 0.90 | 0.85 / 0.69 | 3.28 s / 4.05 s |
+
+The gain came from the date range: every time question got the right day (`"November 28"` -> 2026-11-28). The rewritten search text hurt
+topical questions by dropping words they needed (`t09` and `t26` lost their hit; "What is going on with Nvidia's CEO?" became "Nvidia CEO"),
+and the model call added about 2.4 s to every question.
+
+**Final: dates only, and only when the question mentions a time** (`p5-baseline-2.json` vs `p5-dates.json`, run back to back, corpus
+1,395 posts / 1,989 chunks). A regex (`mentions_time`: month and weekday names, "yesterday", "last week", "3 days ago", 11/28) decides
+whether to call the model at all. It matched the 10 time questions and one off-topic question ("this year"), and nothing else. The question is
+always searched as typed; the model's date range only limits which posts are searched.
+
+| | hit@5 | recall@5 | recall@10 | MRR | Retrieval p50 / p95 |
+|---|---|---|---|---|---|
+| No date planning | 0.93 | 0.75 | 0.80 | 0.79 | 0.87 s / 1.06 s |
+| **Date planning (current default)** | **0.98** | **0.80** | **0.85** | **0.86** | 0.85 s / 1.61 s |
+| _Change_ | _+4.9%_ | _+5.8%_ | _+5.7%_ | _+8.5%_ | _p50 noise; p95 +0.55 s (the model call on time questions)_ |
+
+| Type (n) | hit@5 | recall@5 | recall@10 | MRR |
+|---|---|---|---|---|
+| time (10), before -> after | 0.60 -> 1.00 | 0.47 -> 0.85 | 0.57 -> 0.97 | 0.37 -> 0.95 |
+| specific, topical, keyword, paraphrase (77) | unchanged | unchanged | unchanged | unchanged |
+
+Percent changes are computed from the unrounded scores in the two files. Other types are identical because they never reach the model.
+
+**Caching (app only).** `app.py` caches the date plan and the search results with Streamlit's `st.cache_data` (in memory, shared by all
+visitors, 24 h expiry). The key includes the newest `ingested_at`, so the cache resets after each daily ingest, and today's date, so
+"last week" is recomputed daily. Measured with AppTest: a repeated question's search took 2.03 s -> 0.05 s, and a repeated date question
+1.63 s -> 0.05 s (the plan call is skipped too). The answer itself is not cached. The eval does not use the cache.

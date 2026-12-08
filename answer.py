@@ -3,6 +3,7 @@ import sys
 from langchain_core.prompts import ChatPromptTemplate
 
 from llm import llm
+from query import search_plan
 from retrieve import retrieve
 from sources.bluesky import PRESS_ACCOUNTS
 from tracing import tracer
@@ -56,19 +57,23 @@ def format_context(hits, with_voice=False):
     )
 
 
-def answer(question, k=5, mode="dense", rerank=False):
+def answer(question, k=5, mode="dense", rerank=False, plan=None):
     with tracer.start_as_current_span("answer"):
-        hits = retrieve(question, k, mode, rerank)
+        hits = retrieve(question, k, mode, rerank, plan=plan)
         with tracer.start_as_current_span("generate"):
             response = (template | llm).invoke({"context": format_context(hits), "question": question})
         return {"answer": response.content.strip(), "sources": hits}
 
 
-def answer_stream(question, k=5, mode="dense", split=False):
+def answer_stream(question, k=5, mode="dense", split=False, rewrite=False, hits=None):
     # Same as answer(), but the text arrives piece by piece so a UI can show it as it is written.
     # Retrieval finishes first; returns the retrieved chunks and a generator of answer text.
     # split=True answers in two parts, press then people (see SPLIT_PROMPT).
-    hits = retrieve(question, k, mode)
+    # rewrite=True limits the search to any date range the question names (see query.py).
+    # hits: chunks already retrieved by the caller (the app passes cached ones); None = retrieve here.
+    if hits is None:
+        plan = search_plan(question) if rewrite else None
+        hits = retrieve(question, k, mode, plan=plan)
     chain = (split_template if split else template) | llm
     context = format_context(hits, with_voice=split)
 

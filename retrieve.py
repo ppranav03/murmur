@@ -12,11 +12,14 @@ from tracing import tracer
 
 load_dotenv()
 
-# <=> is pgvector's cosine distance (0 = same direction), so 1 - distance is the similarity
+# <=> is pgvector's cosine distance (0 = same direction), so 1 - distance is the similarity.
+# The date filter is skipped when since/until are null (no date range in the question).
 DENSE_SQL = """
     select id, source, url, title, published_at, chunk_index, content,
            1 - (embedding <=> %(q)s) as score
     from documents
+    where (%(since)s::timestamptz is null or published_at >= %(since)s::timestamptz)
+      and (%(until)s::timestamptz is null or published_at < %(until)s::timestamptz)
     order by embedding <=> %(q)s
     limit %(k)s
 """
@@ -26,30 +29,35 @@ DENSE_SQL = """
 # search and the word search and merges them with reciprocal rank fusion.
 # The 30 and 60 are the function's own defaults for candidates per search and the RRF constant.
 # max_df is the share of chunks above which a word is ignored by the word search (1.0 = keep all).
-HYBRID_SQL = "select * from hybrid_search(%(text)s, %(q)s, %(k)s, 30, 60, %(max_df)s)"
+# since and until are the optional date range (null = no limit).
+HYBRID_SQL = "select * from hybrid_search(%(text)s, %(q)s, %(k)s, 30, 60, %(max_df)s, %(since)s, %(until)s)"
 
 
-def retrieve(question, k=5, mode="dense", rerank=False, candidates=30, max_df=0.2):
+def retrieve(question, k=5, mode="dense", rerank=False, candidates=30, max_df=0.2, plan=None):
     # mode "dense":  the chunks whose meaning is closest to the question
     # mode "hybrid": dense plus a word search, merged (better when exact terms matter)
     # rerank=True:   fetch `candidates` chunks, let a cross-encoder reorder them, keep the best k
+    # plan:          optional SearchPlan from query.py. Only its date range is used: it limits which
+    #                posts are searched. The question itself is searched as typed, because the
+    #                model's shortened search text lost words that topical questions need (Phase 5 eval).
     with tracer.start_as_current_span("retrieve") as span:
         span.set_attribute("k", k)
         span.set_attribute("mode", mode)
         span.set_attribute("rerank", rerank)
         fetch = max(candidates, k) if rerank else k
+        since, until = plan.bounds() if plan else (None, None)
         with tracer.start_as_current_span("embed_query"):
             q = np.array(embed_query(question))
         with tracer.start_as_current_span("search"):
             with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
                 register_vector(conn)
                 cur = conn.cursor(row_factory=psycopg.rows.dict_row)
+                params = {"text": question, "q": q, "k": fetch, "max_df": max_df,
+                          "since": since, "until": until}
                 if mode == "hybrid":
-                    hits = cur.execute(
-                        HYBRID_SQL, {"text": question, "q": q, "k": fetch, "max_df": max_df}
-                    ).fetchall()
+                    hits = cur.execute(HYBRID_SQL, params).fetchall()
                 else:
-                    hits = cur.execute(DENSE_SQL, {"q": q, "k": fetch}).fetchall()
+                    hits = cur.execute(DENSE_SQL, params).fetchall()
         return reranker(question, hits, top_n=k) if rerank else hits
 
 
