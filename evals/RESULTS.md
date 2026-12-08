@@ -324,7 +324,7 @@ always searched as typed; the model's date range only limits which posts are sea
 
 Percent changes are computed from the unrounded scores in the two files. Other types are identical because they never reach the model.
 
-**Caching (app only).** `app.py` caches the date plan and the search results with Streamlit's `st.cache_data` (in memory, shared by all
+**Caching (app only).** `streamlit_app.py` caches the date plan and the search results with Streamlit's `st.cache_data` (in memory, shared by all
 visitors, 24 h expiry). The key includes the newest `ingested_at`, so the cache resets after each daily ingest, and today's date, so
 "last week" is recomputed daily. Measured with AppTest: a repeated question's search took 2.03 s -> 0.05 s, and a repeated date question
 1.63 s -> 0.05 s (the plan call is skipped too). The answer itself is not cached. The eval does not use the cache.

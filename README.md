@@ -25,7 +25,7 @@ Done:
 2. Dense retrieval and cited answers, with an eval set (recall@k, MRR, faithfulness)
 3. Hybrid search: Postgres full-text plus vectors, merged with reciprocal rank fusion
 4. Reranking with a cross-encoder (built, off by default: no quality gain and about 20x slower)
-6. Streamlit UI (`app.py`)
+6. Streamlit UI (`streamlit_app.py`)
 7. Daily ingestion with GitHub Actions, and more sources (Bluesky, The Verge, Lobsters; Reddit deferred)
 5. Date-range search for questions that mention a time ("last week", "Dec 1"), and caching of searches in the app
 8. Briefing agent: "Brief me on X" (see below)
@@ -80,7 +80,7 @@ Get a key from the [Groq console](https://console.groq.com/keys).
 Ask questions in the web app (needs `DATABASE_URL` and `GROQ_API_KEY` in `.env`):
 
 ```bash
-uv run streamlit run app.py
+uv run streamlit run streamlit_app.py
 ```
 
 Other entry points:
@@ -110,7 +110,7 @@ Change the topic with `TOPIC` at the top of [script.py](script.py).
 
 ## Project layout
 
-- [app.py](app.py): the Streamlit app (answers, briefings, trending, caching)
+- [streamlit_app.py](streamlit_app.py): the Streamlit app (answers, briefings, trending, caching)
 - [retrieve.py](retrieve.py), [query.py](query.py), [answer.py](answer.py): search, date-range planning, cited answers
 - [briefing.py](briefing.py): the LangGraph briefing agent
 - [evals/](evals): eval sets, eval scripts and [RESULTS.md](evals/RESULTS.md)
